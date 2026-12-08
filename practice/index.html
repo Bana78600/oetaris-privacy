@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OETARIS Practice</title>
+<meta name="claude:search" content="An OET Medicine practice web app with a 9-week study plan and interactive exercises for Listening, Reading, Writing and Speaking. Learners listen to read-aloud consultations, take spelling dictation, answer reading questions, turn case notes into letter sentences, time role-plays and log scores. Clean medicine-box styling in white, emerald and pale pink.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clinical coach — short instructions, clear feedback.
+   IDEA: a medicine box — each skill a labelled compartment, dosage = daily practice.
+   PICTURE: the working tools themselves (player, gaps, timers) at the top of each tab.
+   COLOUR and TYPE: white, emerald #00a86b, pale pink #ffd6e0, black; Schibsted Grotesk.
+   LAYOUT: header label strip, tab rail, one calm column of exercise cards. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#111,#eef6f1);--mut:light-dark(#555,#a9bdb2);--em:#00a86b;--emd:light-dark(#007a4e,#35d394);--pk:light-dark(#ffd6e0,#3a1f28);--line:light-dark(#e3e7e5,#1d3a2c);--card:light-dark(#fff,#08201a);--ok:light-dark(#007a4e,#35d394);--bad:light-dark(#c0264a,#ff8aa5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0 0 .4em}h2{font-size:clamp(24px,3vw,32px);font-weight:800}h3{font-size:19px;font-weight:800}
+button,input,textarea,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--emd);background:var(--emd);color:#fff;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--emd)}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+input,textarea,select{min-height:44px;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);width:100%}
+textarea{min-height:120px;resize:vertical}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,16px)}
+.small{font-size:13px;color:var(--mut)}.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--em);color:#fff}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;padding-block:28px 20px}
+.hd h1{font-size:clamp(32px,5vw,48px);font-weight:800;margin:0}.hd p{margin:.3em 0 0;max-width:60ch}
+.targets{display:grid;grid-template-columns:repeat(4,auto);gap:4px;background:#fff;color:#111;border-radius:12px;padding:10px 12px}
+.targets div{text-align:center;padding:4px 8px}.targets b{display:block;font-size:24px;line-height:1}.targets span{font-size:13px}
+nav{background:var(--pk);position:sticky;top:0;z-index:5}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
+nav a{flex:none;padding:10px 14px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:600px){.hd{grid-template-columns:1fr}}
+</style>
+<header><div class="wrap hd">
+<div><h1>OETARIS practice</h1><p>Daily OET Medicine practice: a 9-week plan, interactive exercises for all four sub-tests and a score log.</p></div>
+<div class="targets" aria-label="Target scores"><div><b>350</b><span>Listening</span></div><div><b>360</b><span>Reading</span></div><div><b>350</b><span>Writing</span></div><div><b>360</b><span>Speaking</span></div></div>
+</div></header>
+<nav><div class="wrap" id="tabs">
+<a href="#plan">Plan</a><a href="#listening">Listening</a><a href="#reading">Reading</a><a href="#writing">Writing</a><a href="#speaking">Speaking</a><a href="#tracker">Score log</a>
+</div></nav>
+
+<style>
+main{padding-block:28px 60px}section.view{display:none}section.view.on{display:block}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,24px);margin-bottom:18px;background:var(--card)}
+.card.pk{background:var(--pk);border-color:transparent}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.week{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.week:first-of-type{border-top:0}.week h3{margin:0;font-size:17px}.week .dt{font-size:13px;color:var(--mut)}
+.task{display:flex;gap:10px;align-items:flex-start;padding:4px 0}.task input{width:22px;min-height:22px;height:22px;margin-top:2px;accent-color:var(--em);flex:none}
+.task.done span{color:var(--mut);text-decoration:line-through}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--em)}
+@media(max-width:600px){.week{grid-template-columns:1fr;gap:4px}}
+</style>
+<main class="wrap">
+<section class="view" id="v-plan">
+<h2>9-week plan</h2>
+<p class="mut">About 2 hours a day. Tick tasks as she finishes them; progress is saved on this device.</p>
+<div class="card"><div class="row" style="justify-content:space-between"><b id="planPct">0% done</b><span class="small" id="planCount"></span></div><div class="bar" style="margin-top:8px"><i id="planBar" style="width:0"></i></div></div>
+<div class="card" id="planList"></div>
+</section>
+
+<style>
+.gap{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,220px) 28px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.gap .n{font-weight:800;color:var(--emd)}.mark{font-weight:800}.mark.ok{color:var(--ok)}.mark.no{color:var(--bad)}
+.fb{font-size:14px;margin-top:4px}.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.script{white-space:pre-wrap;background:var(--pk);border-radius:10px;padding:14px;margin-top:10px}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;margin-top:10px}
+.words span{padding:6px 10px;border-radius:8px;background:var(--pk)}
+@media(max-width:600px){.gap{grid-template-columns:28px minmax(0,1fr) 24px}.gap input{grid-column:2/4}}
+</style>
+<section class="view" id="v-listening">
+<h2>Listening</h2>
+<p class="mut">The page reads the audio aloud using the device's voice. Use headphones and play each extract once, as in the real test.</p>
+
+<div class="card">
+<h3>L1 · Consultation notes (Part A style)</h3>
+<p>A GP is talking to a patient, Mrs Layla Hamid. You have 30 seconds to read the notes and predict each missing word, then press Play. Complete the notes with a word or short phrase.</p>
+<div class="row"><button id="l1play">Play consultation</button><button class="ghost" id="l1stop">Stop</button><button class="ghost" id="l1check">Check answers</button><button class="ghost" id="l1show">Show script</button></div>
+<div id="l1gaps" style="margin-top:12px"></div>
+<div id="l1score" class="fb"></div>
+<div id="l1script" class="script" hidden></div>
+</div>
+
+<div class="card">
+<h3>L2 · Spelling dictation</h3>
+<p>Press Next word, type what you hear, press Enter. 30 medical words that often appear in Part A answers.</p>
+<div class="row"><button id="l2next">Next word</button><button class="ghost" id="l2again">Hear again</button><span class="small" id="l2pos"></span></div>
+<div class="row" style="margin-top:10px"><input id="l2in" placeholder="Type the word" autocomplete="off" autocapitalize="off" spellcheck="false" style="max-width:420px"><button class="ghost" id="l2ok">Check</button></div>
+<div id="l2fb" class="fb"></div>
+<div id="l2missed"></div>
+</div>
+
+<div class="card pk">
+<h3>L3 · Method for every full practice test</h3>
+<ol><li>Cover the answer pages, play Parts A, B and C once each without pausing.</li><li>Before each Part A extract, predict the word type for every gap (noun, body part, symptom, job, treatment).</li><li>Mark, then read the audio script for each mistake and find the sentence that gave the answer.</li><li>In Parts B and C, wrong options often repeat words from the audio but change the meaning: wait for the speaker's final view.</li><li>Log every mistake in the Score log tab.</li></ol>
+</div>
+</section>
+
+<style>
+.txt{border-left:4px solid var(--em);padding:6px 0 6px 14px;margin:12px 0}.txt b{display:block}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600;color:var(--emd);min-height:44px;display:flex;align-items:center}
+</style>
+<section class="view" id="v-reading">
+<h2>Reading</h2>
+<p class="mut">Part A: 15 minutes, 20 questions, exact words. Parts B and C: 45 minutes, meaning and opinion. Aim for about 1.5 minutes per Part B question and 17 minutes per Part C text.</p>
+
+<div class="card">
+<h3>R1 · Mini Part A: iron deficiency</h3>
+<div class="row"><button id="r1timer">Start 6-minute timer</button><b id="r1t" class="mark">6:00</b></div>
+<div class="txt"><b>Text A · Clinic guideline</b>Check full blood count and serum ferritin in adults with fatigue and pallor. A ferritin below 30 micrograms per litre confirms iron deficiency. Investigate the cause in all men and in women after menopause.</div>
+<div class="txt"><b>Text B · Treatment</b>Start oral ferrous sulfate 200 mg once daily. Alternate-day dosing may improve absorption and reduce stomach upset. Take on an empty stomach with orange juice; avoid tea within two hours. Recheck haemoglobin after 4 weeks.</div>
+<div class="txt"><b>Text C · Intravenous iron</b>Consider IV iron if oral iron is not tolerated, absorption is poor (for example after bariatric surgery), or rapid correction is needed before surgery. Observe the patient for 30 minutes after the infusion for signs of hypersensitivity.</div>
+<div id="r1q"></div>
+<div class="row" style="margin-top:10px"><button class="ghost" id="r1check">Check answers</button></div><div id="r1score" class="fb"></div>
+</div>
+
+<div class="card">
+<h3>R2 · Paraphrase bank</h3>
+<p>Write the clinical word that the text would probably use instead, then check.</p>
+<div id="r2"></div>
+<div class="row" style="margin-top:10px"><button class="ghost" id="r2check">Check</button></div><div id="r2score" class="fb"></div>
+</div>
+
+<div class="card pk">
+<h3>R3 · Parts B and C method</h3>
+<ol><li>Part B: read the question stem first, then the extract; wrong options are often true facts about a different point.</li><li>Part C: read the questions for a text first; they follow the order of the text.</li><li>For "the writer suggests" questions, look for opinion words: however, surprisingly, concern, unfortunately.</li><li>Log every mistake with the line that proves the right answer.</li></ol>
+</div>
+</section>
+
+<style>
+pre{background:var(--pk);border-radius:10px;padding:14px;overflow-x:auto;white-space:pre-wrap;font:15px/1.5 ui-monospace,monospace}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}.chk input{width:22px;height:22px;min-height:22px;accent-color:var(--em);flex:none;margin-top:2px}
+.chk.ok{background:color-mix(in srgb,var(--em) 12%,transparent)}.chk.no{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.clock{font-size:clamp(40px,7vw,64px);font-weight:800;line-height:1;color:var(--emd)}
+</style>
+<section class="view" id="v-writing">
+<h2>Writing</h2>
+<p class="mut">One letter from case notes: 5 minutes reading, 40 minutes writing, about 180–200 words in the body. Marked on purpose, content, conciseness and clarity, genre and style, organisation and layout, and language.</p>
+
+<div class="card">
+<h3>W1 · Choose the relevant notes</h3>
+<p>Task: refer Mr Ali Hassan, 58, to a cardiologist for chest pain on exertion. Tick only what the cardiologist needs.</p>
+<div id="w1"></div>
+<div class="row" style="margin-top:10px"><button class="ghost" id="w1check">Check</button></div><div id="w1fb" class="fb"></div>
+</div>
+
+<div class="card">
+<h3>W2 · Notes into sentences</h3>
+<p>Rewrite each note as one sentence for the letter, then compare with the model.</p>
+<div id="w2"></div>
+</div>
+
+<div class="card">
+<h3>W3 · Timed letter</h3>
+<p>Use a task from the case-note books. 5 minutes reading (no writing), then 40 minutes writing.</p>
+<div class="row"><div class="clock" id="wclock">5:00</div><button id="wstart">Start reading time</button><button class="ghost" id="wreset">Reset</button></div>
+<p class="small" id="wphase">Reading time</p>
+<textarea id="wtext" placeholder="Write your letter here" style="min-height:280px"></textarea>
+<p class="small"><b id="wcount">0</b> words in total · aim for 180–200 in the body</p>
+<button class="ghost" id="wcopy">Copy letter</button> <span class="small" id="wcopied"></span>
+<details><summary>Letter template (referral)</summary><pre>Dr [Name], [Specialty]
+[Hospital / clinic, address]
+
+[Date]
+
+Dear Dr [Surname],
+
+Re: [Patient full name], DOB [dd/mm/yyyy]
+
+1  Purpose: I am writing to refer [patient], who [condition], for your [assessment and management].
+2  Current problem: presentation, key findings, treatment so far.
+3  Relevant background: history, medications, allergies, social factors.
+4  Request: what you would like the reader to do, and how urgently.
+
+Thank you for seeing [Mr/Mrs Surname]. Please do not hesitate to contact me if you require further information.
+
+Yours sincerely,
+Dr [Name]</pre></details>
+<h3 style="margin-top:16px">Self-check</h3>
+<div id="wchk"></div>
+</div>
+</section>
+
+<style>
+.ph{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.ph p{margin:0 0 4px}.ph button{min-height:36px;padding:0 10px;font-size:14px}
+@media(max-width:600px){.ph{grid-template-columns:1fr}}
+</style>
+<section class="view" id="v-speaking">
+<h2>Speaking</h2>
+<p class="mut">Two role-plays of about 5 minutes, each with 3 minutes to prepare. Half the score is clinical communication: rapport, the patient's view, structure, gathering and giving information.</p>
+
+<div class="card">
+<h3>S1 · Role-play timer</h3>
+<p>Pick a card from the role-play card book; a partner reads the roleplayer card. Prepare for 3 minutes, then speak for 5.</p>
+<div class="row"><button class="ghost" id="spick">Pick a random card (1–47)</button><b id="scard"></b></div>
+<div class="row" style="margin-top:12px"><div class="clock" id="sclock">3:00</div><button id="sstart">Start preparation</button><button class="ghost" id="sreset">Reset</button></div>
+<p class="small" id="sphase">Preparation</p>
+<h3 style="margin-top:12px">After the role-play</h3>
+<div id="schk"></div>
+</div>
+
+<div class="card">
+<h3>S2 · Five stages</h3>
+<ol><li><b>Open (20 s):</b> greet, introduce yourself, confirm the name, state the purpose.</li><li><b>Explore (1 min):</b> open question, then ask about worries.</li><li><b>Explain (1.5 min):</b> short chunks, plain words, check understanding.</li><li><b>Negotiate (1.5 min):</b> acknowledge resistance, give the reason, offer options.</li><li><b>Close (30 s):</b> summarise, safety-net, invite questions.</li></ol>
+</div>
+
+<div class="card">
+<h3>S3 · Phrase bank</h3>
+<p>Press Hear to listen, then say each phrase aloud three times.</p>
+<div id="phr"></div>
+</div>
+</section>
+
+<style>
+.log{width:100%;border-collapse:collapse;margin-top:12px}.log th,.log td{text-align:left;padding:8px;border-top:1px solid var(--line);font-size:15px}.log td.n{text-align:right;font-variant-numeric:tabular-nums}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em}.stack td:empty{display:none}}
+</style>
+<section class="view" id="v-tracker">
+<h2>Score log</h2>
+<p class="mut">Record every full test. As a rough guide, about 30 of 42 in Listening or Reading is near 350. Saved on this device only.</p>
+<div class="card">
+<form id="tform" class="form">
+<label>Date<input type="date" id="td" required></label>
+<label>Test<input id="tt" placeholder="e.g. Sample Test 1" required></label>
+<label>Listening /42<input id="tl" type="number" min="0" max="42" inputmode="numeric"></label>
+<label>Reading /42<input id="tr" type="number" min="0" max="42" inputmode="numeric"></label>
+<label style="grid-column:1/-1">Main weakness or mistakes<input id="tn" placeholder="e.g. Part C opinion questions"></label>
+<div><button type="submit">Add entry</button></div>
+</form>
+</div>
+<div class="card"><h3>Entries</h3><p class="small" id="tempty">No entries yet.</p>
+<table class="log stack"><thead><tr><th>Date</th><th>Test</th><th>Listening</th><th>Reading</th><th>Notes</th><th></th></tr></thead><tbody id="tbody"></tbody></table></div>
+</section>
+<p class="small">All exercises on this page are original practice material written for OETARIS. They are not official OET tests.</p>
+</main>
+
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('oetaris.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('oetaris.'+k,JSON.stringify(v))}catch(e){}}};
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+
+/* speech */
+const synth=window.speechSynthesis;
+function speak(text,rate){if(!synth){alertNo();return}synth.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=rate||0.95;const v=synth.getVoices().find(v=>/en[-_]GB/i.test(v.lang))||synth.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;synth.speak(u)}
+function alertNo(){$('#l1score').textContent='This browser cannot read text aloud. Use "Show script" and ask someone to read it.'}
+
+/* routing */
+const views=['plan','listening','reading','writing','speaking','tracker'];
+function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'plan';for(const x of views)document.getElementById('v-'+x).classList.toggle('on',x===v);for(const a of document.querySelectorAll('#tabs a'))a.setAttribute('aria-current',a.getAttribute('href')==='#'+v)}
+addEventListener('hashchange',route);route();
+
+/* plan */
+const PLAN=[
+['14–20 Dec',['Listening: Kaplan strategies + Sample Test 1, exercise L1','Reading: reading mock test (untimed), exercise R1','Writing: read criteria and sample, exercises W1–W2','Speaking: five stages, cards 1–3']],
+['21–27 Dec',['Listening: Kaplan practice test + Sample Test 2, dictation L2','Reading: two full tests (Asthma, Neonatal jaundice)','Writing: study 4 model letters, write 2 letters','Speaking: cards 4–8']],
+['28 Dec–3 Jan',['Listening: Practice Tests 1–3','Reading: two full tests, Part A timed','Writing: 3 timed letters','Speaking: cards 9–13, record yourself']],
+['4–10 Jan',['Listening: Practice Test 5, E2Language 1–3','Reading: two full tests, fully timed','Writing: 3 timed letters','Speaking: cards 14–18']],
+['11–17 Jan',['Listening: E2Language 4–5, OET Online 1–2','Reading: two full tests','Writing: 3 timed letters','Speaking: cards 19–24']],
+['18–24 Jan',['Listening: OET Online 3–6','Reading: two full tests','Writing: 3 timed letters','Speaking: cards 25–30']],
+['25–31 Jan',['Listening: IRS 1–3 + 3 full tests','Reading: guidebook tests','Writing: 3 timed letters','Speaking: cards 31–36']],
+['1–7 Feb',['Listening: IRS 4–5 + 3 full tests','Reading: authentic material tests','Writing: 3 timed letters','Speaking: cards 37–42']],
+['8–14 Feb',['Listening: 2 full tests in exam conditions','Reading: 2 full tests in exam conditions','Writing: final 2 timed letters','Speaking: cards 43–47, full mock with a partner']]];
+let done=store.get('plan',{});
+function drawPlan(){let n=0,t=0;$('#planList').innerHTML=PLAN.map((w,i)=>`<div class="week"><div><h3>Week ${i+1}</h3><div class="dt">${w[0]}</div></div><div>${w[1].map((x,j)=>{const id=i+'-'+j;t++;if(done[id])n++;return `<label class="task ${done[id]?'done':''}"><input type="checkbox" data-id="${id}" ${done[id]?'checked':''}><span>${esc(x)}</span></label>`}).join('')}</div></div>`).join('');const p=Math.round(n/t*100);$('#planPct').textContent=p+'% done';$('#planCount').textContent=n+' of '+t+' tasks';$('#planBar').style.width=p+'%'}
+$('#planList').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;if(e.target.checked)done[id]=1;else delete done[id];store.set('plan',done);drawPlan()});
+drawPlan();
+
+/* L1 */
+const L1S=`Doctor: Good morning, Mrs Hamid. What brings you in today?
+Patient: It's my breathing, doctor. For the last three weeks I've been waking up at night coughing, and I feel tight in my chest.
+Doctor: Is there anything that seems to set it off?
+Patient: It's worse when I'm near my neighbour's cat, and cold air in the mornings makes it bad too.
+Doctor: Do you have any other conditions?
+Patient: I had eczema as a child, and my mother has hay fever.
+Doctor: Are you taking any medicines at the moment?
+Patient: Only paracetamol for headaches, and I bought an antihistamine from the pharmacy last week.
+Doctor: Do you smoke?
+Patient: No, I gave up five years ago.
+Doctor: And what work do you do?
+Patient: I'm a primary school teacher, so I talk all day.
+Doctor: I've listened to your chest and there's a slight wheeze. Your peak flow today is three hundred and twenty, which is lower than expected. I think this could be asthma. I'd like you to use a blue reliever inhaler when you're breathless, and I'll show you how to use a spacer with it. We'll also arrange a spirometry test to confirm the diagnosis. Please keep a peak flow diary for two weeks, and come back if you need the inhaler more than three times a week.`;
+const L1G=[['Symptoms: night-time ___ for 3 weeks',['cough','coughing']],['Triggers: neighbour\'s ___ and cold air',['cat']],['Past history: ___ as a child',['eczema']],['Family history: mother has ___',['hay fever']],['Current medication: paracetamol, ___ (bought last week)',['antihistamine','an antihistamine']],['Smoking: stopped ___ ago',['five years','5 years']],['Occupation: ___',['primary school teacher','teacher','school teacher']],['Peak flow today: ___',['320','three hundred and twenty']],['Plan: reliever inhaler with a ___',['spacer']],['Investigation: ___ to confirm diagnosis',['spirometry','spirometry test']],['Keep a peak flow diary for ___',['two weeks','2 weeks']]];
+$('#l1gaps').innerHTML=L1G.map((g,i)=>`<div class="gap"><span class="n">${i+1}</span><span>${esc(g[0])}</span><input data-i="${i}" autocomplete="off" aria-label="Answer ${i+1}"><span class="mark" id="m${i}"></span></div>`).join('');
+$('#l1script').textContent=L1S;
+$('#l1play').onclick=()=>speak(L1S.replace(/^(Doctor|Patient): /gm,''),0.95);
+$('#l1stop').onclick=()=>synth&&synth.cancel();
+$('#l1show').onclick=()=>{const s=$('#l1script');s.hidden=!s.hidden};
+$('#l1check').onclick=()=>{let c=0;document.querySelectorAll('#l1gaps input').forEach(inp=>{const i=+inp.dataset.i,ok=L1G[i][1].some(a=>norm(inp.value)===norm(a));if(ok)c++;const m=$('#m'+i);m.textContent=ok?'✓':'✗';m.className='mark '+(ok?'ok':'no');if(!ok)m.title='Answer: '+L1G[i][1][0]});$('#l1score').textContent=`${c} / ${L1G.length} correct. Hover or long-press a ✗ to see the answer, or open the script.`;$('#l1score').className='fb '+(c>=9?'ok':'no')};
+
+/* L2 */
+const WORDS=['transposition of the great vessels','cholesterol','pacemaker','diarrhoea','adrenaline','osteopath','ultrasound','tingling','bruising','incubator','retinal','sciatica','herniated disc','acupuncture','asthmatic','anaphylaxis','cervical smear','laparoscopy','endometriosis','myomectomy','placenta','prednisolone','physiotherapy','haemorrhage','oesophagus','ischaemia','palpitations','dyspnoea','paracetamol','hypertension'];
+const ALT={diarrhoea:['diarrhea'],haemorrhage:['hemorrhage'],oesophagus:['esophagus'],ischaemia:['ischemia'],dyspnoea:['dyspnea'],anaphylaxis:[]};
+let order=WORDS.map((w,i)=>i).sort(()=>Math.random()-.5),pos=-1,right=0,missed=[];
+function cur(){return WORDS[order[pos]]}
+$('#l2next').onclick=()=>{if(pos>=WORDS.length-1){pos=-1;right=0;missed=[];order.sort(()=>Math.random()-.5)}pos++;$('#l2in').value='';$('#l2fb').textContent='';$('#l2pos').textContent=`Word ${pos+1} of ${WORDS.length}`;speak(cur(),0.85);$('#l2in').focus()};
+$('#l2again').onclick=()=>pos>=0&&speak(cur(),0.75);
+function l2check(){if(pos<0)return;const w=cur(),v=norm($('#l2in').value),ok=[w,...(ALT[w]||[])].some(a=>norm(a)===v);if(ok)right++;else missed.push(w);$('#l2fb').textContent=(ok?'Correct: ':'Not quite. Correct spelling: ')+w+`. Score ${right} / ${pos+1}`;$('#l2fb').className='fb '+(ok?'ok':'no');$('#l2missed').innerHTML=missed.length?'<p class="small" style="margin-top:10px">Practise these again:</p><div class="words">'+missed.map(m=>`<span>${esc(m)}</span>`).join('')+'</div>':''}
+$('#l2ok').onclick=l2check;$('#l2in').addEventListener('keydown',e=>{if(e.key==='Enter')l2check()});
+
+/* R1 */
+const R1=[['Which text would you use to find what to do if a patient cannot tolerate tablets? (A, B or C)',['c']],['Which text tells you which blood tests to request? (A, B or C)',['a']],['What ferritin level confirms iron deficiency?',['below 30 micrograms per litre','below 30','less than 30','30 micrograms per litre']],['What drink should patients avoid close to their dose?',['tea']],['What may improve absorption and reduce stomach upset?',['alternate day dosing','alternate-day dosing']],['When should haemoglobin be rechecked?',['after 4 weeks','4 weeks','four weeks']],['How long should a patient be observed after an infusion?',['30 minutes','thirty minutes']],['Name one group in whom the cause must always be investigated.',['men','all men','women after menopause','postmenopausal women']]];
+$('#r1q').innerHTML=R1.map((q,i)=>`<div class="gap"><span class="n">${i+1}</span><span>${esc(q[0])}</span><input data-i="${i}" autocomplete="off" aria-label="Answer ${i+1}"><span class="mark" id="r${i}"></span></div>`).join('');
+$('#r1check').onclick=()=>{let c=0;document.querySelectorAll('#r1q input').forEach(inp=>{const i=+inp.dataset.i,ok=R1[i][1].some(a=>norm(inp.value)===norm(a));if(ok)c++;const m=$('#r'+i);m.textContent=ok?'✓':'✗';m.className='mark '+(ok?'ok':'no');m.title='Answer: '+R1[i][1][0]});$('#r1score').textContent=`${c} / ${R1.length}. Long-press a mark to see the answer.`;$('#r1score').className='fb '+(c>=6?'ok':'no')};
+let rt=null;$('#r1timer').onclick=()=>{let s=360;clearInterval(rt);rt=setInterval(()=>{s--;$('#r1t').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s<=0){clearInterval(rt);$('#r1t').textContent='Time up'}},1000)};
+
+/* R2 */
+const R2=[['high blood pressure',['hypertension']],['kidney (adjective)',['renal']],['breathlessness',['dyspnoea','dyspnea','shortness of breath']],['side effect',['adverse effect','adverse reaction','adverse event']],['stop a drug gradually',['taper','tapering','wean','wean off']],['bleeding',['haemorrhage','hemorrhage']],['blood clot in the lung',['pulmonary embolism']],['inflamed gallbladder',['cholecystitis']],['unable to hold urine',['incontinence','urinary incontinence']],['gets worse',['deteriorates','exacerbates','worsens']]];
+$('#r2').innerHTML=R2.map((q,i)=>`<div class="gap"><span class="n">${i+1}</span><span>${esc(q[0])}</span><input data-i="${i}" autocomplete="off" aria-label="Paraphrase ${i+1}"><span class="mark" id="p${i}"></span></div>`).join('');
+$('#r2check').onclick=()=>{let c=0;document.querySelectorAll('#r2 input').forEach(inp=>{const i=+inp.dataset.i,ok=R2[i][1].some(a=>norm(inp.value)===norm(a));if(ok)c++;const m=$('#p'+i);m.textContent=ok?'✓':R2[i][1][0];m.className='mark '+(ok?'ok':'no')});$('#r2score').textContent=`${c} / ${R2.length}`;$('#r2score').className='fb '+(c>=7?'ok':'no')};
+
+/* W1 */
+const W1=[['Chest tightness on climbing stairs, 3 weeks, settles with rest',1],['Enjoys gardening and cricket on TV',0],['Type 2 diabetes 8 years, metformin 1 g twice daily',1],['Smoker 20/day for 30 years',1],['Appendicectomy age 19',0],['BP 156/94; ECG: ST depression V4–V6',1],['Married, 3 adult children',0],['Father died of MI aged 60',1],['Started aspirin 100 mg daily and GTN spray today',1],['Flu vaccine given last October',0],['Drives a taxi, worried about work',1],['Total cholesterol 6.8 mmol/L',1]];
+$('#w1').innerHTML=W1.map((w,i)=>`<label class="chk" id="w1r${i}"><input type="checkbox" data-i="${i}"><span>${esc(w[0])}</span></label>`).join('');
+$('#w1check').onclick=()=>{let c=0;document.querySelectorAll('#w1 input').forEach(inp=>{const i=+inp.dataset.i,ok=inp.checked===!!W1[i][1];if(ok)c++;$('#w1r'+i).className='chk '+(ok?'ok':'no')});$('#w1fb').textContent=`${c} / 12 right. Keep symptoms, risk factors, findings, treatment started and anything affecting safety (driving with possible angina). Leave out hobbies, unrelated surgery, family details and routine vaccines.`;$('#w1fb').className='fb '+(c>=10?'ok':'no')};
+
+/* W2 */
+const W2=[['3/52 hx chest tightness on exertion, relieved by rest','He has had a three-week history of chest tightness on exertion, which is relieved by rest.'],['T2DM x 8 yrs – metformin 1 g bd','He has had type 2 diabetes for eight years, managed with metformin 1 g twice daily.'],['Smoker 20/day x 30 yrs, not ready to quit','He has smoked 20 cigarettes a day for 30 years and is not yet ready to quit.'],['BP 156/94, ECG ST depression V4–V6','On examination, his blood pressure was 156/94 mmHg and an ECG showed ST depression in leads V4 to V6.'],['FHx: father MI age 60','His father died of a myocardial infarction at the age of 60.'],['Commenced aspirin 100 mg mane + GTN spray PRN','I have started him on aspirin 100 mg each morning and a GTN spray to use as required.'],['Lives alone, independent ADLs, daughter visits weekly','She lives alone and is independent in her daily activities; her daughter visits weekly.'],['Pt anxious re: diagnosis, asking about return to work','He is anxious about the diagnosis and would like advice about returning to work.']];
+let w2s=store.get('w2',{});
+$('#w2').innerHTML=W2.map((w,i)=>`<div style="padding:10px 0;border-top:1px solid var(--line)"><p style="margin:0 0 6px"><b>${i+1}.</b> ${esc(w[0])}</p><textarea data-i="${i}" style="min-height:70px">${esc(w2s[i]||'')}</textarea><details><summary>Show model</summary><p>${esc(w[1])}</p></details></div>`).join('');
+$('#w2').addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;w2s[i]=e.target.value;store.set('w2',w2s)});
+
+/* W3 */
+const WCHK=['Purpose is clear in the first two sentences','Only notes the reader needs; nothing important missing','About 180–200 words in the body','Notes rewritten as full sentences, no unexplained abbreviations','Polite, professional tone; correct salutation and Re: line','Logical paragraph order, most urgent first','Tenses correct (present perfect for ongoing history)','Articles and spelling checked'];
+const SCHK=['Introduced myself and the purpose in the first 20 seconds','Asked an open question and about the patient\'s concerns','Avoided unexplained medical jargon','Checked understanding at least twice','Showed empathy at least twice','Covered every task on the card','Closed with a summary and safety-net advice'];
+const chk=(el,list)=>{el.innerHTML=list.map(x=>`<label class="chk"><input type="checkbox"><span>${esc(x)}</span></label>`).join('')};
+chk($('#wchk'),WCHK);chk($('#schk'),SCHK);
+const wt=$('#wtext');wt.value=store.get('letter','');
+const wc=()=>{const n=(wt.value.trim().match(/\S+/g)||[]).length;$('#wcount').textContent=n};wc();
+wt.addEventListener('input',()=>{wc();store.set('letter',wt.value)});
+$('#wcopy').onclick=async()=>{try{await navigator.clipboard.writeText(wt.value);$('#wcopied').textContent='Copied.'}catch(e){$('#wcopied').textContent='Copy not allowed here; select the text and copy it.'}};
+function timer(clock,label,phases,btn){let t=null,i=0,s=phases[0][1];const show=()=>{clock.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');label.textContent=phases[i][0]};show();
+btn.onclick=()=>{clearInterval(t);t=setInterval(()=>{s--;if(s<0){i++;if(i>=phases.length){clearInterval(t);clock.textContent='0:00';label.textContent='Time up';return}s=phases[i][1];speak(phases[i][0]+' starts now',1)}show()},1000)};
+return ()=>{clearInterval(t);i=0;s=phases[0][1];show()}}
+$('#wreset').onclick=timer($('#wclock'),$('#wphase'),[['Reading time (no writing)',300],['Writing time',2400]],$('#wstart'));
+$('#sreset').onclick=timer($('#sclock'),$('#sphase'),[['Preparation',180],['Role-play',300]],$('#sstart'));
+$('#spick').onclick=()=>{$('#scard').textContent='Card '+(1+Math.floor(Math.random()*47))};
+
+/* S3 phrases */
+const PH=[['Empathy',['I can see this has been really worrying for you.','That must be difficult for you.','It is completely understandable to feel that way.']],['Checking understanding',['Does that make sense so far?','Could you tell me in your own words what you will do at home?']],['Asking permission',['Would it be all right if I asked a few more questions?','May I explain what I think is going on?']],['Signposting',['First I would like to ask about your symptoms, then we can talk about treatment.']],['Handling refusal',['I respect your decision. May I explain why I am concerned?','What would make this easier for you?']],['Reassurance',['This is a common problem and it usually responds well to treatment.']],['Safety-netting',['If the pain gets worse, please come back straight away or call an ambulance.']]];
+$('#phr').innerHTML=PH.map(p=>`<div class="ph"><b>${esc(p[0])}</b><div>${p[1].map(x=>`<p><button class="ghost" data-say="${esc(x)}">Hear</button> ${esc(x)}</p>`).join('')}</div></div>`).join('');
+$('#phr').addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say,0.95)});
+
+/* tracker */
+let log=store.get('log',[]);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+$('#td').value=today();
+function drawLog(){$('#tempty').hidden=log.length>0;$('#tbody').innerHTML=log.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(r=>`<tr><td>${esc(r.d)}</td><td>${esc(r.t)}</td><td class="n">${r.l===''?'':esc(r.l)+' /42'}</td><td class="n">${r.r===''?'':esc(r.r)+' /42'}</td><td>${esc(r.n)}</td><td><button class="ghost" data-del="${esc(r.id)}" aria-label="Delete entry">Delete</button></td></tr>`).join('')}
+$('#tform').addEventListener('submit',e=>{e.preventDefault();log.push({id:String(Date.now()),d:$('#td').value,t:$('#tt').value.trim(),l:$('#tl').value,r:$('#tr').value,n:$('#tn').value.trim()});store.set('log',log);$('#tt').value=$('#tl').value=$('#tr').value=$('#tn').value='';drawLog()});
+$('#tbody').addEventListener('click',e=>{const id=e.target.dataset.del;if(!id)return;log=log.filter(r=>r.id!==id);store.set('log',log);drawLog()});
+drawLog();
+}
+</script>
+</body>
+</html>
