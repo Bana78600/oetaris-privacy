@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OETARIS Practice</title>
-<meta name="claude:search" content="An OET Medicine practice web app with a 9-week study plan and interactive exercises for Listening, Reading, Writing and Speaking. Learners listen to read-aloud consultations, take spelling dictation, answer reading questions, turn case notes into letter sentences, time role-plays and log scores. Clean medicine-box styling in white, emerald and pale pink.">
+<meta name="claude:search" content="An OET Medicine practice web app with a recommended or self-built study plan, six listening tests and interactive exercises for Listening, Reading, Writing and Speaking. Learners listen to read-aloud consultations, take spelling dictation, answer reading questions, turn case notes into letter sentences, time role-plays and log scores. Clean medicine-box styling in white, emerald and pale pink.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -59,12 +59,30 @@ main{padding-block:28px 60px}section.view{display:none}section.view.on{display:b
 .task{display:flex;gap:10px;align-items:flex-start;padding:4px 0}.task input{width:22px;min-height:22px;height:22px;margin-top:2px;accent-color:var(--em);flex:none}
 .task.done span{color:var(--mut);text-decoration:line-through}
 .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--em)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.seg button[aria-selected=true]{background:var(--emd);color:#fff}
+.week .ttl{font-weight:800;border:0;border-bottom:1.5px dashed var(--line);border-radius:0;padding:4px 0;min-height:36px;background:transparent}
+.task .x{min-height:32px;padding:0 8px;margin-left:auto;font-size:13px;border-width:1.5px;flex:none}
+.addt{display:flex;gap:8px;margin-top:6px}.addt input{min-height:40px}.addt button{min-height:40px;flex:none}
+.wkdel{min-height:32px;padding:0 8px;font-size:13px;margin-top:6px;border-width:1.5px}
 @media(max-width:600px){.week{grid-template-columns:1fr;gap:4px}}
 </style>
 <main class="wrap">
 <section class="view" id="v-plan">
-<h2>9-week plan</h2>
-<p class="mut">About 2 hours a day. Tick tasks as she finishes them; progress is saved on this device.</p>
+<h2>Study plan</h2>
+<div class="seg" role="tablist" aria-label="Plan type"><button role="tab" id="pmRec" class="ghost">Recommended 9 weeks</button><button role="tab" id="pmMy" class="ghost">My own plan</button></div>
+<p class="mut" id="planIntro">About 2 hours a day. Tick tasks as you finish them; progress is saved on this device.</p>
+<div class="card pk" id="myTools" hidden>
+<h3>Build my plan</h3>
+<p class="small">Pick your dates and the app fills in a plan you can then change: rename weeks, add your own tasks or delete any task.</p>
+<form id="genForm" class="form">
+<label>Start date<input type="date" id="gStart" required></label>
+<label>Test date<input type="date" id="gTest" required></label>
+<label>Hours per day<select id="gHours"><option value="1">1 hour</option><option value="2" selected>2 hours</option><option value="3">3 hours</option></select></label>
+<label>Weakest sub-test<select id="gWeak"><option value="">None</option><option>Listening</option><option>Reading</option><option>Writing</option><option>Speaking</option></select></label>
+<div class="row"><button type="submit">Create plan</button><button type="button" class="ghost" id="gBlank">Start blank</button><button type="button" class="ghost" id="gWeek">Add a week</button></div>
+</form>
+<p class="small" id="genMsg"></p>
+</div>
 <div class="card"><div class="row" style="justify-content:space-between"><b id="planPct">0% done</b><span class="small" id="planCount"></span></div><div class="bar" style="margin-top:8px"><i id="planBar" style="width:0"></i></div></div>
 <div class="card" id="planList"></div>
 </section>
@@ -74,6 +92,10 @@ main{padding-block:28px 60px}section.view{display:none}section.view.on{display:b
 .gap .n{font-weight:800;color:var(--emd)}.mark{font-weight:800}.mark.ok{color:var(--ok)}.mark.no{color:var(--bad)}
 .fb{font-size:14px;margin-top:4px}.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
 .script{white-space:pre-wrap;background:var(--pk);border-radius:10px;padding:14px;margin-top:10px}
+.seg .sc{font-size:12px;font-weight:600;margin-left:6px;opacity:.85}
+.pb{border-top:1px solid var(--line);padding:12px 0}.pb p{margin:0 0 6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:8px}.opt input{width:20px;height:20px;min-height:20px;accent-color:var(--em);flex:none;margin-top:3px}
+.opt.ok{background:color-mix(in srgb,var(--em) 14%,transparent)}.opt.no{background:color-mix(in srgb,var(--bad) 14%,transparent)}
 .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;margin-top:10px}
 .words span{padding:6px 10px;border-radius:8px;background:var(--pk)}
 @media(max-width:600px){.gap{grid-template-columns:28px minmax(0,1fr) 24px}.gap input{grid-column:2/4}}
@@ -83,12 +105,10 @@ main{padding-block:28px 60px}section.view{display:none}section.view.on{display:b
 <p class="mut">The page reads the audio aloud using the device's voice. Use headphones and play each extract once, as in the real test.</p>
 
 <div class="card">
-<h3>L1 · Consultation notes (Part A style)</h3>
-<p>A GP is talking to a patient, Mrs Layla Hamid. You have 30 seconds to read the notes and predict each missing word, then press Play. Complete the notes with a word or short phrase.</p>
-<div class="row"><button id="l1play">Play consultation</button><button class="ghost" id="l1stop">Stop</button><button class="ghost" id="l1check">Check answers</button><button class="ghost" id="l1show">Show script</button></div>
-<div id="l1gaps" style="margin-top:12px"></div>
-<div id="l1score" class="fb"></div>
-<div id="l1script" class="script" hidden></div>
+<h3>L1 · Practice tests</h3>
+<p>Choose a test. Each has a Part A consultation with notes to complete and two Part B workplace extracts. Read the notes for 30 seconds, then press Play and listen once.</p>
+<div class="seg" id="ltabs" role="tablist" aria-label="Listening tests"></div>
+<div id="ltest"></div>
 </div>
 
 <div class="card">
@@ -257,7 +277,7 @@ const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 /* speech */
 const synth=window.speechSynthesis;
 function speak(text,rate){if(!synth){alertNo();return}synth.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=rate||0.95;const v=synth.getVoices().find(v=>/en[-_]GB/i.test(v.lang))||synth.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;synth.speak(u)}
-function alertNo(){$('#l1score').textContent='This browser cannot read text aloud. Use "Show script" and ask someone to read it.'}
+function alertNo(){const m=$('#l2fb')||$('#lmsg');if(m)m.textContent='This browser cannot read text aloud.'}
 
 /* routing */
 const views=['plan','listening','reading','writing','speaking','tracker'];
@@ -276,31 +296,176 @@ const PLAN=[
 ['1–7 Feb',['Listening: IRS 4–5 + 3 full tests','Reading: authentic material tests','Writing: 3 timed letters','Speaking: cards 37–42']],
 ['8–14 Feb',['Listening: 2 full tests in exam conditions','Reading: 2 full tests in exam conditions','Writing: final 2 timed letters','Speaking: cards 43–47, full mock with a partner']]];
 let done=store.get('plan',{});
-function drawPlan(){let n=0,t=0;$('#planList').innerHTML=PLAN.map((w,i)=>`<div class="week"><div><h3>Week ${i+1}</h3><div class="dt">${w[0]}</div></div><div>${w[1].map((x,j)=>{const id=i+'-'+j;t++;if(done[id])n++;return `<label class="task ${done[id]?'done':''}"><input type="checkbox" data-id="${id}" ${done[id]?'checked':''}><span>${esc(x)}</span></label>`}).join('')}</div></div>`).join('');const p=Math.round(n/t*100);$('#planPct').textContent=p+'% done';$('#planCount').textContent=n+' of '+t+' tasks';$('#planBar').style.width=p+'%'}
-$('#planList').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;if(e.target.checked)done[id]=1;else delete done[id];store.set('plan',done);drawPlan()});
+let mode=store.get('planMode','rec');
+let my=store.get('myPlan',[]); /* [{t:'Week 1',d:'dates',tasks:[{x:'text',ok:0}]}] */
+const saveMy=()=>store.set('myPlan',my);
+const fmt=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const pd=s=>{const [y,m,dd]=s.split('-').map(Number);return new Date(y,m-1,dd)};
+function prog(n,t){const p=t?Math.round(n/t*100):0;$('#planPct').textContent=p+'% done';$('#planCount').textContent=n+' of '+t+' tasks';$('#planBar').style.width=p+'%'}
+function drawPlan(){
+$('#pmRec').setAttribute('aria-selected',mode==='rec');$('#pmMy').setAttribute('aria-selected',mode==='my');
+$('#myTools').hidden=mode!=='my';
+$('#planIntro').textContent=mode==='rec'?'The recommended 9 weeks, about 2 hours a day. Tick tasks as you finish them; progress is saved on this device.':'Your own plan. Edit week names, add tasks, delete what you do not need. Everything is saved on this device.';
+let n=0,t=0;
+if(mode==='rec'){$('#planList').innerHTML=PLAN.map((w,i)=>`<div class="week"><div><h3>Week ${i+1}</h3><div class="dt">${w[0]}</div></div><div>${w[1].map((x,j)=>{const id=i+'-'+j;t++;if(done[id])n++;return `<label class="task ${done[id]?'done':''}"><input type="checkbox" data-id="${id}" ${done[id]?'checked':''}><span>${esc(x)}</span></label>`}).join('')}</div></div>`).join('');prog(n,t);return}
+if(!my.length){$('#planList').innerHTML='<p class="mut">No plan yet. Use "Create plan" above to fill one from your dates, or "Start blank" to write your own.</p>';prog(0,0);return}
+$('#planList').innerHTML=my.map((w,i)=>`<div class="week"><div><input class="ttl" data-w="${i}" value="${esc(w.t)}" aria-label="Week name"><div class="dt">${esc(w.d||'')}</div><button class="ghost wkdel" data-wdel="${i}">Delete week</button></div><div>${w.tasks.map((k,j)=>{t++;if(k.ok)n++;return `<label class="task ${k.ok?'done':''}"><input type="checkbox" data-mw="${i}" data-mt="${j}" ${k.ok?'checked':''}><span>${esc(k.x)}</span><button type="button" class="ghost x" data-tdel="${i}-${j}" aria-label="Delete task">Delete</button></label>`}).join('')}<div class="addt"><input data-addin="${i}" placeholder="Add a task, e.g. Listening Test 3"><button class="ghost" data-add="${i}">Add</button></div></div></div>`).join('');
+prog(n,t)}
+$('#pmRec').onclick=()=>{mode='rec';store.set('planMode',mode);drawPlan()};
+$('#pmMy').onclick=()=>{mode='my';store.set('planMode',mode);drawPlan()};
+$('#planList').addEventListener('change',e=>{const el=e.target;
+if(el.dataset.id){if(el.checked)done[el.dataset.id]=1;else delete done[el.dataset.id];store.set('plan',done);drawPlan()}
+else if(el.dataset.mw){my[+el.dataset.mw].tasks[+el.dataset.mt].ok=el.checked?1:0;saveMy();drawPlan()}
+else if(el.dataset.w){my[+el.dataset.w].t=el.value.trim()||('Week '+(+el.dataset.w+1));saveMy()}});
+function addTask(i){const inp=document.querySelector(`[data-addin="${i}"]`);const v=inp.value.trim();if(!v)return;my[i].tasks.push({x:v,ok:0});saveMy();drawPlan();const again=document.querySelector(`[data-addin="${i}"]`);if(again)again.focus()}
+$('#planList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.add){e.preventDefault();addTask(+b.dataset.add)}
+else if(b.dataset.tdel){e.preventDefault();const [i,j]=b.dataset.tdel.split('-').map(Number);my[i].tasks.splice(j,1);saveMy();drawPlan()}
+else if(b.dataset.wdel){e.preventDefault();my.splice(+b.dataset.wdel,1);saveMy();drawPlan()}});
+$('#planList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.addin){e.preventDefault();addTask(+e.target.dataset.addin)}});
+const POOL={Listening:['Listening: one full practice test (Parts A, B, C)','Listening: app tests, then spelling dictation','Listening: review mistakes with the audio script'],Reading:['Reading: one full test, Part A timed at 15 min','Reading: Parts B and C, 45 min','Reading: paraphrase drill + error log'],Writing:['Writing: one timed letter (5 + 40 min)','Writing: notes-to-sentences drill','Writing: rewrite last letter using the self-check'],Speaking:['Speaking: two role-play cards with the timer','Speaking: phrase bank aloud, record one role-play']};
+$('#genForm').addEventListener('submit',e=>{e.preventDefault();const s=pd($('#gStart').value),te=pd($('#gTest').value);const days=Math.round((te-s)/864e5);if(days<7){$('#genMsg').textContent='The test date must be at least a week after the start date.';return}
+const weeks=Math.min(26,Math.ceil(days/7)),h=+$('#gHours').value,weak=$('#gWeak').value;
+if(my.length&&!$('#genMsg').dataset.ok){$('#genMsg').textContent='This will replace your current plan. Press Create plan again to confirm.';$('#genMsg').dataset.ok='1';return}
+delete $('#genMsg').dataset.ok;my=[];
+for(let i=0;i<weeks;i++){const a=new Date(s);a.setDate(a.getDate()+i*7);const b=new Date(a);b.setDate(b.getDate()+6);if(b>te)b.setTime(te.getTime());
+const last=i===weeks-1;let tasks=[];
+if(last)tasks=['Full Listening and Reading test in exam conditions','Two timed letters','Four role-plays with a partner','Rest the day before the test'];
+else for(const k of ['Listening','Reading','Writing','Speaking']){const per=k===weak?Math.min(h+1,3):h;for(let j=0;j<Math.min(per,3);j++)tasks.push(POOL[k][(i+j)%POOL[k].length])}
+my.push({t:last?'Final week':'Week '+(i+1),d:fmt(a)+' – '+fmt(b),tasks:tasks.map(x=>({x,ok:0}))})}
+saveMy();$('#genMsg').textContent=`Created ${weeks} weeks up to the test on ${fmt(te)}. Change anything below.`;drawPlan()});
+$('#gBlank').onclick=()=>{my=[{t:'Week 1',d:'',tasks:[]}];saveMy();delete $('#genMsg').dataset.ok;$('#genMsg').textContent='Blank plan started. Add your own tasks below.';drawPlan()};
+$('#gWeek').onclick=()=>{my.push({t:'Week '+(my.length+1),d:'',tasks:[]});saveMy();drawPlan()};
+{const d=new Date();$('#gStart').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 drawPlan();
 
-/* L1 */
-const L1S=`Doctor: Good morning, Mrs Hamid. What brings you in today?
-Patient: It's my breathing, doctor. For the last three weeks I've been waking up at night coughing, and I feel tight in my chest.
-Doctor: Is there anything that seems to set it off?
-Patient: It's worse when I'm near my neighbour's cat, and cold air in the mornings makes it bad too.
-Doctor: Do you have any other conditions?
-Patient: I had eczema as a child, and my mother has hay fever.
-Doctor: Are you taking any medicines at the moment?
-Patient: Only paracetamol for headaches, and I bought an antihistamine from the pharmacy last week.
-Doctor: Do you smoke?
-Patient: No, I gave up five years ago.
-Doctor: And what work do you do?
-Patient: I'm a primary school teacher, so I talk all day.
-Doctor: I've listened to your chest and there's a slight wheeze. Your peak flow today is three hundred and twenty, which is lower than expected. I think this could be asthma. I'd like you to use a blue reliever inhaler when you're breathless, and I'll show you how to use a spacer with it. We'll also arrange a spirometry test to confirm the diagnosis. Please keep a peak flow diary for two weeks, and come back if you need the inhaler more than three times a week.`;
-const L1G=[['Symptoms: night-time ___ for 3 weeks',['cough','coughing']],['Triggers: neighbour\'s ___ and cold air',['cat']],['Past history: ___ as a child',['eczema']],['Family history: mother has ___',['hay fever']],['Current medication: paracetamol, ___ (bought last week)',['antihistamine','an antihistamine']],['Smoking: stopped ___ ago',['five years','5 years']],['Occupation: ___',['primary school teacher','teacher','school teacher']],['Peak flow today: ___',['320','three hundred and twenty']],['Plan: reliever inhaler with a ___',['spacer']],['Investigation: ___ to confirm diagnosis',['spirometry','spirometry test']],['Keep a peak flow diary for ___',['two weeks','2 weeks']]];
-$('#l1gaps').innerHTML=L1G.map((g,i)=>`<div class="gap"><span class="n">${i+1}</span><span>${esc(g[0])}</span><input data-i="${i}" autocomplete="off" aria-label="Answer ${i+1}"><span class="mark" id="m${i}"></span></div>`).join('');
-$('#l1script').textContent=L1S;
-$('#l1play').onclick=()=>speak(L1S.replace(/^(Doctor|Patient): /gm,''),0.95);
-$('#l1stop').onclick=()=>synth&&synth.cancel();
-$('#l1show').onclick=()=>{const s=$('#l1script');s.hidden=!s.hidden};
-$('#l1check').onclick=()=>{let c=0;document.querySelectorAll('#l1gaps input').forEach(inp=>{const i=+inp.dataset.i,ok=L1G[i][1].some(a=>norm(inp.value)===norm(a));if(ok)c++;const m=$('#m'+i);m.textContent=ok?'✓':'✗';m.className='mark '+(ok?'ok':'no');if(!ok)m.title='Answer: '+L1G[i][1][0]});$('#l1score').textContent=`${c} / ${L1G.length} correct. Hover or long-press a ✗ to see the answer, or open the script.`;$('#l1score').className='fb '+(c>=9?'ok':'no')};
+/* L1 – listening tests (original material) */
+const TESTS=[
+{title:'Asthma review',ctx:'You hear a GP talking to a patient called Mrs Layla Hamid. Complete the notes with a word or short phrase.',
+script:`D: Good morning, Mrs Hamid. What brings you in today?
+P: It's my breathing, doctor. For the last three weeks I've been waking up at night coughing, and I feel tight in my chest.
+D: Is there anything that seems to set it off?
+P: It's worse when I'm near my neighbour's cat, and cold air in the mornings makes it bad too.
+D: Do you have any other conditions?
+P: I had eczema as a child, and my mother has hay fever.
+D: Are you taking any medicines at the moment?
+P: Only paracetamol for headaches, and I bought an antihistamine from the pharmacy last week.
+D: Do you smoke?
+P: No, I gave up five years ago.
+D: And what work do you do?
+P: I'm a primary school teacher, so I talk all day.
+D: I've listened to your chest and there's a slight wheeze. Your peak flow today is three hundred and twenty, which is lower than expected. I think this could be asthma. I'd like you to use a blue reliever inhaler when you're breathless, and I'll show you how to use a spacer with it. We'll also arrange a spirometry test to confirm the diagnosis. Please keep a peak flow diary for two weeks, and come back if you need the inhaler more than three times a week.`,
+gaps:[['Symptoms: night-time ___ for 3 weeks',['cough','coughing']],['Triggers: neighbour\'s ___ and cold air',['cat']],['Past history: ___ as a child',['eczema']],['Family history: mother has ___',['hay fever']],['Current medication: paracetamol, ___ (bought last week)',['antihistamine','an antihistamine']],['Smoking: stopped ___ ago',['five years','5 years']],['Occupation: ___',['primary school teacher','teacher','school teacher']],['Peak flow today: ___',['320','three hundred and twenty']],['Plan: reliever inhaler with a ___',['spacer','a spacer']],['Investigation: ___ to confirm diagnosis',['spirometry','spirometry test']],['Keep a peak flow diary for ___',['two weeks','2 weeks']]],
+b:[{ctx:'You hear a nurse handing over a patient to a colleague.',script:`N: Mr Tan in bed four came back from theatre at two. His observations are stable, but his urine output has been low, only fifteen mils an hour for the last three hours. I've let the surgical registrar know and she's coming to review him. Could you keep his fluid chart strictly and call her if it drops any further?`,q:'What does the nurse want her colleague to do?',o:['give Mr Tan extra fluids','monitor his fluid balance closely','arrange for him to return to theatre'],a:1},
+{ctx:'You hear a pharmacist explaining a new policy to ward staff.',script:`N: From next month, all patients on warfarin will have their INR checked at the anticoagulation clinic rather than by their GP. The aim is to keep the results in one place, so that dose changes are made by the same team. GPs will still receive a copy of every result.`,q:'The new policy aims to',o:['reduce the number of INR tests','make GPs responsible for warfarin doses','centralise monitoring and dosing decisions'],a:2}]},
+{title:'Type 2 diabetes',ctx:'You hear a GP talking to a patient called Mr Omar Siddiqui. Complete the notes with a word or short phrase.',
+script:`D: Mr Siddiqui, thanks for coming back for your results. How have you been feeling?
+P: Tired, mostly. And I'm always thirsty. I drink about four litres of water a day.
+D: Have you noticed any change in your weight?
+P: Yes, I've lost about six kilos since the summer, without trying.
+D: What do you do for work?
+P: I'm a bus driver, so I'm sitting down most of the day, and I eat at odd times.
+D: Your blood test shows an HbA1c of sixty-four, which confirms type 2 diabetes.
+P: My father had diabetes too. He had problems with his feet.
+D: That's a good point. When I examined your feet today, you had reduced sensation in your toes, so we'll keep a close eye on them. I'd like to start you on metformin, five hundred milligrams once a day with your evening meal. Some people get stomach upset or diarrhoea at first, but that usually settles. I'm also going to refer you to a dietitian, and we'll repeat the blood test in three months.`,
+gaps:[['Main symptoms: tiredness and ___ (drinks 4 L a day)',['thirst','thirsty','always thirsty']],['Weight: lost about ___ since the summer',['six kilos','6 kilos','6 kg','six kg','6kg']],['Occupation: ___ (sedentary, irregular meals)',['bus driver']],['HbA1c result: ___',['64','sixty four']],['Family history: father had diabetes, problems with his ___',['feet']],['Examination: reduced sensation in ___',['toes','his toes']],['Medication: metformin 500 mg once daily with ___',['evening meal','his evening meal','the evening meal']],['Possible side effects: stomach upset or ___',['diarrhoea','diarrhea']],['Referral: ___',['dietitian','dietician']],['Repeat blood test in ___',['three months','3 months']]],
+b:[{ctx:'You hear a ward manager talking to staff about an audit.',script:`N: Our hand hygiene audit last month showed ninety-two percent compliance, which is good. But nearly all the missed opportunities were after touching the patient's surroundings, things like bed rails and tables, rather than the patient themselves. So that's what we'll focus our training on this month.`,q:'The training will focus on',o:['cleaning hands before touching a patient','cleaning hands after touching the patient\'s surroundings','raising the overall compliance figure'],a:1},
+{ctx:'You hear a doctor talking to a medical student.',script:`D: She's still quite drowsy from the morphine, so we shouldn't take consent for the procedure now. Let's come back this afternoon, when the dose has worn off and she can properly weigh up the information we give her.`,q:'Why does the doctor delay taking consent?',o:['the patient may not have capacity at the moment','the consent form has not been completed','students are not allowed to take consent'],a:0}]},
+{title:'Migraine',ctx:'You hear a GP talking to a patient called Ms Sarah Collins. Complete the notes with a word or short phrase.',
+script:`D: Hello Ms Collins. Tell me about these headaches.
+P: They started about six months ago. They're always on the left side, and they throb.
+D: Do you get any warning before they start?
+P: Yes, I see zigzag lines in my vision for about twenty minutes, and then the pain comes.
+D: Is there anything that seems to bring them on?
+P: Skipping lunch, definitely. And red wine.
+D: What have you tried so far?
+P: Ibuprofen helps a bit, but I usually end up lying in a dark room for the rest of the day.
+D: How is this affecting your work?
+P: I'm an accountant, and I've had to take four days off this month.
+D: Are you taking any other medicines?
+P: Only the combined contraceptive pill.
+D: Because you have migraine with aura, the combined pill isn't recommended, as it slightly increases the risk of stroke. We can talk about other options, such as the progestogen-only pill. For the attacks, I'll prescribe sumatriptan, to take as soon as the headache starts, and I'd like you to keep a headache diary for the next eight weeks.`,
+gaps:[['Onset: ___ ago',['six months','6 months']],['Site: always on the ___ side',['left']],['Character: ___',['throbbing','throb','throbs']],['Warning: ___ in vision for about 20 minutes',['zigzag lines','zig zag lines','zigzags']],['Triggers: skipping lunch, ___',['red wine','wine']],['Current treatment: ___ (partial relief)',['ibuprofen']],['Occupation: ___',['accountant']],['Time off work this month: ___ days',['four','4']],['Contraception: ___ (not advised with aura)',['combined pill','combined contraceptive pill','the combined pill']],['Alternative suggested: ___',['progestogen only pill','progestogen-only pill','progesterone only pill','mini pill']],['Acute treatment: ___ at onset',['sumatriptan']],['Headache diary for ___',['eight weeks','8 weeks']]],
+b:[{ctx:'You hear a physiotherapist talking to a doctor about a patient.',script:`N: Mrs Ellis is safe on the stairs now, but she still needs help getting in and out of the bath. I've referred her to occupational therapy for a bath board, and once that's fitted at home, she's ready to go.`,q:'What is delaying Mrs Ellis\'s discharge?',o:['her mobility on the stairs','equipment she needs at home','a final medical review'],a:1},
+{ctx:'You hear an infection control nurse briefing staff.',script:`N: If a patient has diarrhoea and you suspect C. difficile, isolate them straight away. Don't wait for the stool result, as that can take forty-eight hours, and the bacteria spread very easily in that time. And remember to use soap and water, because alcohol gel doesn't kill the spores.`,q:'Staff should isolate a patient',o:['once the stool result is positive','as soon as infection is suspected','only if alcohol gel has been used'],a:1}]},
+{title:'After knee replacement',ctx:'You hear a physiotherapist talking to a patient called Mr John Price. Complete the notes with a word or short phrase.',
+script:`D: Hello Mr Price. You had your right knee replaced ten days ago, is that right?
+P: That's right. It's coming along, but the pain is worst at night.
+D: How are you managing at home?
+P: The stairs are the hardest part. Our bedroom is upstairs, so I go up one step at a time.
+D: Who's at home with you?
+P: My wife, but she has a bad back, so she can't help me much.
+D: Are you still using the walking frame?
+P: Indoors I've moved on to two sticks.
+D: Let me measure how far it bends. You've got about eighty degrees, which is good at this stage. There's still some swelling around the knee, so keep using an ice pack for fifteen minutes, three times a day. What would you most like to get back to doing?
+P: Gardening. I grow vegetables, and I'd love to be back on my allotment by the spring.
+D: That's a good goal. I'll give you three exercises to do at home, and I'll see you again next Tuesday.`,
+gaps:[['Operation: ___ knee replacement',['right','right total']],['Time since surgery: ___',['ten days','10 days']],['Pain: worst at ___',['night','night time','nighttime']],['Main difficulty at home: ___',['stairs','the stairs']],['Lives with wife, who has a ___',['bad back','back problem']],['Walking aid indoors: ___',['two sticks','2 sticks','sticks']],['Knee bend: ___',['80 degrees','eighty degrees','80']],['Swelling: ice pack for ___, three times a day',['fifteen minutes','15 minutes']],['Goal: return to ___ by spring',['gardening','his allotment','allotment','the allotment']],['Home programme: ___ exercises',['three','3']],['Next appointment: ___',['next tuesday','tuesday']]],
+b:[{ctx:'You hear a midwife talking to a colleague.',script:`N: Her blood pressure is one fifty over ninety-five and there's protein in her urine, so I've called the obstetric registrar. Can you get the pre-eclampsia bloods sent off, and start four-hourly observations?`,q:'The midwife is concerned that the patient may have',o:['gestational diabetes','pre-eclampsia','a urinary tract infection'],a:1},
+{ctx:'You hear a practice manager at a staff meeting.',script:`N: We're moving to text-message reminders for appointments. In the trial, missed appointments fell by about a third. Some of our older patients said they'd still prefer a phone call, though, so reception will continue to ring anyone who asks for that.`,q:'What change is being introduced?',o:['text reminders, with phone calls for patients who ask','phone calls for all older patients','fewer appointments for patients who miss them'],a:0}]},
+{title:'Child with fever',ctx:'You hear a GP talking to Mrs Khan about her son, Adam. Complete the notes with a word or short phrase.',
+script:`D: Good afternoon, Mrs Khan. What's been happening with Adam?
+P: He's had a high temperature for two days. Last night it was thirty-nine point two.
+D: Has he had any other symptoms?
+P: He keeps pulling at his right ear, and he's off his food, although he's still drinking his milk.
+D: How many wet nappies has he had today?
+P: Three, which is fewer than usual.
+D: Any rash, or has he been very sleepy?
+P: No rash, and he's been playing in between, just a bit grumpy.
+D: And how old is he now?
+P: He turned two in March. All his immunisations are up to date. He started nursery last month, and he's caught everything since.
+D: Looking in his right ear, the eardrum is red and bulging, so this is an ear infection. Most get better on their own within three days. Give him paracetamol or ibuprofen for the pain and fever, and plenty of fluids. If he isn't better in three days, come back and see us. But if he gets a rash that doesn't fade, becomes very drowsy, or stops drinking, call us or go to the emergency department straight away.`,
+gaps:[['Fever for ___ days (max 39.2 °C)',['two','2']],['Pulling at ___',['right ear','his right ear','ear']],['Appetite reduced, still drinking ___',['milk','his milk']],['Wet nappies today: ___ (fewer than usual)',['three','3']],['Behaviour: playing between fevers, a bit ___',['grumpy']],['Age: ___',['two','2','two years','2 years']],['Social: started ___ last month',['nursery']],['Examination: eardrum red and ___',['bulging']],['Diagnosis: ___',['ear infection','otitis media','middle ear infection']],['Expected recovery: within ___',['three days','3 days']],['Return urgently if non-fading rash, very ___, or stops drinking',['drowsy']]],
+b:[{ctx:'You hear a practice nurse talking to a new colleague about vaccinations.',script:`N: Before you give any vaccine, always check the child's temperature. A mild cold on its own isn't a reason to postpone, but if they have a fever over thirty-eight, we rebook them for a week later.`,q:'A vaccine should be postponed if the child',o:['has a mild cold','has a fever above 38 °C','had another vaccine last week'],a:1},
+{ctx:'You hear a dietitian talking to a junior doctor.',script:`N: For patients with coeliac disease, oats are a bit of a grey area. Pure oats are tolerated by most people, but they're often contaminated with wheat, so I only advise oats labelled gluten-free, and I'd introduce them once the gut has settled.`,q:'For patients with coeliac disease, the dietitian advises',o:['avoiding oats completely','eating any oats freely','choosing oats labelled gluten-free'],a:2}]},
+{title:'Pre-operative assessment',ctx:'You hear an anaesthetist talking to a patient called Mrs Grace Owen before surgery. Complete the notes with a word or short phrase.',
+script:`D: Good morning, Mrs Owen. I'm one of the anaesthetists. You're having your gallbladder removed by keyhole surgery next week. Have you had an anaesthetic before?
+P: Yes. I had a caesarean eight years ago, but I had a spinal for that. Then I had a general anaesthetic for my wisdom teeth, and I was very sick afterwards.
+D: Thank you. We can give you medicine to help prevent that. Any problems with your teeth now?
+P: I've got a crown on one of my front teeth.
+D: Do you get heartburn or reflux?
+P: Yes, most evenings, especially when I lie down.
+D: Does anyone tell you that you snore?
+P: My husband says I snore loudly, and sometimes I stop breathing for a few seconds.
+D: Any allergies?
+P: Penicillin gives me a rash.
+D: And do you smoke?
+P: About ten a day.
+D: Your BMI today is thirty-eight. Because of the snoring and the pauses in your breathing, I'd like you to have a sleep study before the operation. Please don't eat anything for six hours before surgery. You can drink water until two hours before. And if you can stop smoking, even a day or two before, it really helps your lungs.`,
+gaps:[['Procedure: laparoscopic ___',['cholecystectomy','gallbladder removal']],['Previous caesarean under ___',['spinal','spinal anaesthetic','a spinal','spinal anesthetic']],['Previous GA (wisdom teeth): very ___ afterwards',['sick','nauseous']],['Dental: ___ on a front tooth',['crown','a crown']],['Gastro: ___ most evenings, worse lying down',['heartburn','reflux','heartburn or reflux']],['Sleep: loud snoring and ___',['pauses in breathing','stops breathing','apnoea','apnea','pauses']],['Allergy: penicillin causes ___',['rash','a rash']],['Smoking: about ___ per day',['ten','10']],['BMI: ___',['38','thirty eight']],['Plan: ___ before surgery',['sleep study','a sleep study']],['Fasting: no food for ___',['six hours','6 hours']],['Water allowed until ___ before',['two hours','2 hours']]],
+b:[{ctx:'You hear an anaesthetist talking to an operating department practitioner.',script:`D: This patient has a history of difficult intubation, so let's have the video laryngoscope and a bougie ready before we start, and I'd like a second anaesthetist in the room for induction.`,q:'What is the anaesthetist preparing for?',o:['a possible difficult airway','a long operation','an allergic reaction'],a:0},
+{ctx:'You hear a recovery nurse talking to a patient\'s relatives.',script:`N: The pain relief pump only works safely if your mother presses the button herself. Please don't press it for her, even if she's asleep and you think she's in pain, because that's how overdoses happen. If she seems uncomfortable, call one of us.`,q:'The nurse\'s main point is that',o:['relatives should help with pain relief','only the patient should press the button','the pump is switched off while she sleeps'],a:1}]}
+];
+let best=store.get('lbest',{}),curT=store.get('lcur',0);
+function lines(script){return script.split('\n').map(l=>{const m=l.match(/^([DPN]): (.*)$/);return m?{who:m[1],t:m[2]}:{who:'N',t:l}})}
+function speakLines(script){if(!synth){$('#lmsg').textContent='This browser cannot read text aloud. Use "Show script" and ask someone to read it.';return}synth.cancel();const vs=synth.getVoices().filter(v=>/^en/i.test(v.lang));const gb=vs.filter(v=>/GB|UK/i.test(v.lang+v.name));const pool=gb.length>1?gb:vs;const V={D:pool[0],P:pool[1]||pool[0],N:pool[0]};const pitch={D:1,P:pool[1]?1:1.25,N:1};
+for(const l of lines(script)){const u=new SpeechSynthesisUtterance(l.t);u.lang='en-GB';u.rate=.95;u.pitch=pitch[l.who];if(V[l.who])u.voice=V[l.who];synth.speak(u)}}
+const say=s=>s.replace(/^D: /gm,'Doctor: ').replace(/^P: /gm,'Patient: ').replace(/^N: /gm,'');
+function drawTabs(){$('#ltabs').innerHTML=TESTS.map((t,i)=>`<button role="tab" class="ghost" aria-selected="${i===curT}" data-t="${i}">Test ${i+1}${best[i]!=null?`<span class="sc">${best[i]}/${t.gaps.length+2}</span>`:''}</button>`).join('')}
+function drawTest(){const T=TESTS[curT];
+$('#ltest').innerHTML=`<h3 style="margin-top:8px">Test ${curT+1} · ${esc(T.title)}</h3>
+<p class="small" style="margin:0 0 6px"><b>Part A.</b> ${esc(T.ctx)}</p>
+<div class="row"><button id="lplay">Play Part A</button><button class="ghost" id="lstop">Stop</button><button class="ghost" id="lshow">Show script</button></div>
+<div style="margin-top:10px">${T.gaps.map((g,i)=>`<div class="gap"><span class="n">${i+1}</span><span>${esc(g[0])}</span><input data-g="${i}" autocomplete="off" autocapitalize="off" aria-label="Answer ${i+1}"><span class="mark" id="lg${i}"></span></div>`).join('')}</div>
+<div class="script" id="lscript" hidden></div>
+<p class="small" style="margin:16px 0 0"><b>Part B.</b> Listen to each extract and choose the best answer.</p>
+${T.b.map((x,k)=>`<div class="pb"><p class="small">${esc(x.ctx)}</p><div class="row"><button class="ghost" data-pb="${k}">Play extract ${k+1}</button></div><p style="margin-top:8px"><b>${T.gaps.length+k+1}.</b> ${esc(x.q)}</p>${x.o.map((o,j)=>`<label class="opt" id="lo${k}-${j}"><input type="radio" name="lb${k}" value="${j}"><span>${'ABC'[j]}. ${esc(o)}</span></label>`).join('')}<details><summary>Show extract script</summary><p>${esc(say(x.script))}</p></details></div>`).join('')}
+<div class="row" style="margin-top:12px"><button id="lcheck">Check answers</button>${curT<TESTS.length-1?'<button class="ghost" id="lnext">Next test</button>':''}</div>
+<div id="lmsg" class="fb"></div>`;
+$('#lscript').textContent=say(T.script);
+$('#lplay').onclick=()=>speakLines(T.script);
+$('#lstop').onclick=()=>synth&&synth.cancel();
+$('#lshow').onclick=()=>{const s=$('#lscript');s.hidden=!s.hidden};
+document.querySelectorAll('[data-pb]').forEach(b=>b.onclick=()=>speakLines(T.b[+b.dataset.pb].script));
+if($('#lnext'))$('#lnext').onclick=()=>pick(curT+1);
+$('#lcheck').onclick=()=>{let c=0;document.querySelectorAll('#ltest [data-g]').forEach(inp=>{const i=+inp.dataset.g,ok=T.gaps[i][1].some(a=>norm(inp.value)===norm(a));if(ok)c++;const m=$('#lg'+i);m.textContent=ok?'✓':'✗';m.className='mark '+(ok?'ok':'no');m.title='Answer: '+T.gaps[i][1][0]});
+T.b.forEach((x,k)=>{const sel=document.querySelector(`input[name="lb${k}"]:checked`);x.o.forEach((o,j)=>{document.getElementById(`lo${k}-${j}`).className='opt'+(j===x.a?' ok':(sel&&+sel.value===j?' no':''))});if(sel&&+sel.value===x.a)c++});
+const tot=T.gaps.length+2;best[curT]=Math.max(best[curT]||0,c);store.set('lbest',best);drawTabs();
+const wrong=T.gaps.map((g,i)=>[i,g]).filter(([i])=>$('#lg'+i).textContent==='✗').map(([i,g])=>`${i+1}: ${g[1][0]}`);
+$('#lmsg').className='fb '+(c>=Math.round(tot*.7)?'ok':'no');$('#lmsg').textContent=`${c} / ${tot} correct.`+(wrong.length?' Part A answers: '+wrong.join(' · '):'')+' Green in Part B shows the right answer.'}}
+function pick(i){curT=i;store.set('lcur',i);if(synth)synth.cancel();drawTabs();drawTest()}
+$('#ltabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)pick(+b.dataset.t)});
+if(curT>=TESTS.length)curT=0;drawTabs();drawTest();
 
 /* L2 */
 const WORDS=['transposition of the great vessels','cholesterol','pacemaker','diarrhoea','adrenaline','osteopath','ultrasound','tingling','bruising','incubator','retinal','sciatica','herniated disc','acupuncture','asthmatic','anaphylaxis','cervical smear','laparoscopy','endometriosis','myomectomy','placenta','prednisolone','physiotherapy','haemorrhage','oesophagus','ischaemia','palpitations','dyspnoea','paracetamol','hypertension'];
