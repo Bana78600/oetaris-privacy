@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OETARIS Practice</title>
-<meta name="claude:search" content="An OET Medicine practice web app with a recommended or self-built study plan, six listening tests and interactive exercises for Listening, Reading, Writing and Speaking. Learners listen to read-aloud consultations, take spelling dictation, answer reading questions, turn case notes into letter sentences, time role-plays and log scores. Clean medicine-box styling in white, emerald and pale pink.">
+<meta name="claude:search" content="An OET Medicine practice web app with a recommended or self-built study plan, six practice tests or tasks for each of Listening, Reading, Writing and Speaking. Learners listen to read-aloud consultations, take spelling dictation, answer reading questions, turn case notes into letter sentences, time role-plays and log scores. Clean medicine-box styling in white, emerald and pale pink.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -42,7 +42,7 @@ nav a[aria-current=true]{background:var(--ink);color:var(--bg)}
 @media(max-width:600px){.hd{grid-template-columns:1fr}}
 </style>
 <header><div class="wrap hd">
-<div><h1>OETARIS practice</h1><p>Daily OET Medicine practice: a 9-week plan, interactive exercises for all four sub-tests and a score log.</p></div>
+<div><h1>OETARIS practice</h1><p>Daily OET Medicine practice: your study plan, 6 tests each for Listening and Reading, 6 writing tasks, 6 role-plays and a score log.</p></div>
 <div class="targets" aria-label="Target scores"><div><b>350</b><span>Listening</span></div><div><b>360</b><span>Reading</span></div><div><b>350</b><span>Writing</span></div><div><b>360</b><span>Speaking</span></div></div>
 </div></header>
 <nav><div class="wrap" id="tabs">
@@ -135,20 +135,17 @@ details{margin-top:10px}summary{cursor:pointer;font-weight:600;color:var(--emd);
 <p class="mut">Part A: 15 minutes, 20 questions, exact words. Parts B and C: 45 minutes, meaning and opinion. Aim for about 1.5 minutes per Part B question and 17 minutes per Part C text.</p>
 
 <div class="card">
-<h3>R1 · Mini Part A: iron deficiency</h3>
-<div class="row"><button id="r1timer">Start 6-minute timer</button><b id="r1t" class="mark">6:00</b></div>
-<div class="txt"><b>Text A · Clinic guideline</b>Check full blood count and serum ferritin in adults with fatigue and pallor. A ferritin below 30 micrograms per litre confirms iron deficiency. Investigate the cause in all men and in women after menopause.</div>
-<div class="txt"><b>Text B · Treatment</b>Start oral ferrous sulfate 200 mg once daily. Alternate-day dosing may improve absorption and reduce stomach upset. Take on an empty stomach with orange juice; avoid tea within two hours. Recheck haemoglobin after 4 weeks.</div>
-<div class="txt"><b>Text C · Intravenous iron</b>Consider IV iron if oral iron is not tolerated, absorption is poor (for example after bariatric surgery), or rapid correction is needed before surgery. Observe the patient for 30 minutes after the infusion for signs of hypersensitivity.</div>
-<div id="r1q"></div>
-<div class="row" style="margin-top:10px"><button class="ghost" id="r1check">Check answers</button></div><div id="r1score" class="fb"></div>
+<h3>R1 · Practice tests</h3>
+<p>Choose a test. Each has Part A (three short texts, 8 questions), Part B (two workplace extracts) and Part C (one longer text with opinion questions).</p>
+<div class="seg" id="rtabs" role="tablist" aria-label="Reading tests"></div>
+<div id="rtest"></div>
 </div>
 
 <div class="card">
 <h3>R2 · Paraphrase bank</h3>
 <p>Write the clinical word that the text would probably use instead, then check.</p>
-<div id="r2"></div>
-<div class="row" style="margin-top:10px"><button class="ghost" id="r2check">Check</button></div><div id="r2score" class="fb"></div>
+<div id="para"></div>
+<div class="row" style="margin-top:10px"><button class="ghost" id="parcheck">Check</button></div><div id="parscore" class="fb"></div>
 </div>
 
 <div class="card pk">
@@ -162,33 +159,38 @@ pre{background:var(--pk);border-radius:10px;padding:14px;overflow-x:auto;white-s
 .chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}.chk input{width:22px;height:22px;min-height:22px;accent-color:var(--em);flex:none;margin-top:2px}
 .chk.ok{background:color-mix(in srgb,var(--em) 12%,transparent)}.chk.no{background:color-mix(in srgb,var(--bad) 12%,transparent)}
 .clock{font-size:clamp(40px,7vw,64px);font-weight:800;line-height:1;color:var(--emd)}
+.notes{width:100%;border-collapse:collapse;margin-top:6px}.notes th,.notes td{text-align:left;vertical-align:top;padding:8px;border-top:1px solid var(--line);font-size:15px}.notes th{width:170px;color:var(--emd)}
+@media(max-width:600px){.notes th,.notes td{display:block;width:auto;border:0;padding:2px 0}.notes tr{display:block;border-top:1px solid var(--line);padding:6px 0}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:8px}.rc{border-radius:12px;padding:14px}.rc ul{margin:6px 0 0;padding-left:20px}.rc p{margin:6px 0}
+.cand{background:var(--pk)}.part{border:1.5px dashed var(--line);margin:0}
 </style>
 <section class="view" id="v-writing">
 <h2>Writing</h2>
 <p class="mut">One letter from case notes: 5 minutes reading, 40 minutes writing, about 180–200 words in the body. Marked on purpose, content, conciseness and clarity, genre and style, organisation and layout, and language.</p>
 
 <div class="card">
-<h3>W1 · Choose the relevant notes</h3>
+<h3>W1 · Letter tasks</h3>
+<p>Choose a task. Read the case notes for 5 minutes, write for 40, then compare with the model letter. Each draft is saved on this device.</p>
+<div class="seg" id="wtabs" role="tablist" aria-label="Writing tasks"></div>
+<div id="wtask"></div>
+</div>
+
+<div class="card">
+<h3>W2 · Choose the relevant notes</h3>
 <p>Task: refer Mr Ali Hassan, 58, to a cardiologist for chest pain on exertion. Tick only what the cardiologist needs.</p>
 <div id="w1"></div>
 <div class="row" style="margin-top:10px"><button class="ghost" id="w1check">Check</button></div><div id="w1fb" class="fb"></div>
 </div>
 
 <div class="card">
-<h3>W2 · Notes into sentences</h3>
+<h3>W3 · Notes into sentences</h3>
 <p>Rewrite each note as one sentence for the letter, then compare with the model.</p>
 <div id="w2"></div>
 </div>
 
-<div class="card">
-<h3>W3 · Timed letter</h3>
-<p>Use a task from the case-note books. 5 minutes reading (no writing), then 40 minutes writing.</p>
-<div class="row"><div class="clock" id="wclock">5:00</div><button id="wstart">Start reading time</button><button class="ghost" id="wreset">Reset</button></div>
-<p class="small" id="wphase">Reading time</p>
-<textarea id="wtext" placeholder="Write your letter here" style="min-height:280px"></textarea>
-<p class="small"><b id="wcount">0</b> words in total · aim for 180–200 in the body</p>
-<button class="ghost" id="wcopy">Copy letter</button> <span class="small" id="wcopied"></span>
-<details><summary>Letter template (referral)</summary><pre>Dr [Name], [Specialty]
+<div class="card pk">
+<h3>Letter template (referral)</h3>
+<pre>Dr [Name], [Specialty]
 [Hospital / clinic, address]
 
 [Date]
@@ -205,9 +207,7 @@ Re: [Patient full name], DOB [dd/mm/yyyy]
 Thank you for seeing [Mr/Mrs Surname]. Please do not hesitate to contact me if you require further information.
 
 Yours sincerely,
-Dr [Name]</pre></details>
-<h3 style="margin-top:16px">Self-check</h3>
-<div id="wchk"></div>
+Dr [Name]</pre>
 </div>
 </section>
 
@@ -221,13 +221,16 @@ Dr [Name]</pre></details>
 <p class="mut">Two role-plays of about 5 minutes, each with 3 minutes to prepare. Half the score is clinical communication: rapport, the patient's view, structure, gathering and giving information.</p>
 
 <div class="card">
-<h3>S1 · Role-play timer</h3>
-<p>Pick a card from the role-play card book; a partner reads the roleplayer card. Prepare for 3 minutes, then speak for 5.</p>
+<h3>S1 · Role-plays</h3>
+<p>Choose a role-play. She reads the candidate card; a partner opens the partner card and plays the patient. Prepare for 3 minutes, then speak for 5.</p>
+<div class="seg" id="stabs" role="tablist" aria-label="Role-plays"></div>
+<div id="srole"></div>
+</div>
+
+<div class="card pk">
+<h3>More practice from the card book</h3>
+<p>For extra practice, use the role-play card book in the study pack.</p>
 <div class="row"><button class="ghost" id="spick">Pick a random card (1–47)</button><b id="scard"></b></div>
-<div class="row" style="margin-top:12px"><div class="clock" id="sclock">3:00</div><button id="sstart">Start preparation</button><button class="ghost" id="sreset">Reset</button></div>
-<p class="small" id="sphase">Preparation</p>
-<h3 style="margin-top:12px">After the role-play</h3>
-<div id="schk"></div>
 </div>
 
 <div class="card">
@@ -478,15 +481,99 @@ function l2check(){if(pos<0)return;const w=cur(),v=norm($('#l2in').value),ok=[w,
 $('#l2ok').onclick=l2check;$('#l2in').addEventListener('keydown',e=>{if(e.key==='Enter')l2check()});
 
 /* R1 */
-const R1=[['Which text would you use to find what to do if a patient cannot tolerate tablets? (A, B or C)',['c']],['Which text tells you which blood tests to request? (A, B or C)',['a']],['What ferritin level confirms iron deficiency?',['below 30 micrograms per litre','below 30','less than 30','30 micrograms per litre']],['What drink should patients avoid close to their dose?',['tea']],['What may improve absorption and reduce stomach upset?',['alternate day dosing','alternate-day dosing']],['When should haemoglobin be rechecked?',['after 4 weeks','4 weeks','four weeks']],['How long should a patient be observed after an infusion?',['30 minutes','thirty minutes']],['Name one group in whom the cause must always be investigated.',['men','all men','women after menopause','postmenopausal women']]];
-$('#r1q').innerHTML=R1.map((q,i)=>`<div class="gap"><span class="n">${i+1}</span><span>${esc(q[0])}</span><input data-i="${i}" autocomplete="off" aria-label="Answer ${i+1}"><span class="mark" id="r${i}"></span></div>`).join('');
-$('#r1check').onclick=()=>{let c=0;document.querySelectorAll('#r1q input').forEach(inp=>{const i=+inp.dataset.i,ok=R1[i][1].some(a=>norm(inp.value)===norm(a));if(ok)c++;const m=$('#r'+i);m.textContent=ok?'✓':'✗';m.className='mark '+(ok?'ok':'no');m.title='Answer: '+R1[i][1][0]});$('#r1score').textContent=`${c} / ${R1.length}. Long-press a mark to see the answer.`;$('#r1score').className='fb '+(c>=6?'ok':'no')};
-let rt=null;$('#r1timer').onclick=()=>{let s=360;clearInterval(rt);rt=setInterval(()=>{s--;$('#r1t').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s<=0){clearInterval(rt);$('#r1t').textContent='Time up'}},1000)};
+/* Reading tests – original material */
+const RTESTS=[
+{title:'Iron deficiency',
+texts:[['Text A · Clinic guideline','Check full blood count and serum ferritin in adults with fatigue and pallor. A ferritin below 30 micrograms per litre confirms iron deficiency. Investigate the cause in all men and in women after menopause, including coeliac serology and referral for endoscopy where indicated.'],
+['Text B · Oral treatment','Start oral ferrous sulfate 200 mg once daily. Alternate-day dosing may improve absorption and reduce stomach upset. Take on an empty stomach with orange juice; avoid tea within two hours of a dose. Recheck haemoglobin after 4 weeks; continue treatment for 3 months after it normalises.'],
+['Text C · Intravenous iron','Consider IV iron if oral iron is not tolerated, absorption is poor (for example after bariatric surgery), or rapid correction is needed before surgery. Observe the patient for 30 minutes after the infusion for signs of hypersensitivity.']],
+qa:[['Which text would you use if a patient cannot tolerate tablets? (A, B or C)',['c']],['Which text tells you which blood tests to request? (A, B or C)',['a']],['What ferritin level confirms iron deficiency?',['below 30 micrograms per litre','below 30','less than 30','under 30','30 micrograms per litre']],['Which drink should be avoided close to a dose?',['tea']],['What dosing pattern may reduce stomach upset?',['alternate day dosing','alternate-day dosing','alternate day']],['When should haemoglobin be rechecked?',['after 4 weeks','4 weeks','four weeks','after four weeks']],['How long should treatment continue after haemoglobin normalises?',['3 months','three months']],['How long should a patient be observed after an infusion?',['30 minutes','thirty minutes']]],
+b:[{t:'Guidance on transfusion consent: Before any non-urgent blood transfusion, the prescriber must discuss the risks, benefits and alternatives with the patient and record this discussion in the notes. A signed consent form is not required, but a transfusion should not start until the discussion has been documented.',q:'The guidance requires',o:['a signed consent form','a documented discussion with the patient','approval from a second prescriber'],a:1},
+{t:'Note for pharmacists: Tell patients that dark or black stools are a common and harmless effect of iron tablets. However, black, tarry stools together with dizziness or breathlessness may indicate gastrointestinal bleeding and need urgent medical review.',q:'The note is mainly about',o:['telling a harmless effect apart from a warning sign','adjusting the dose of iron tablets','how iron tablets should be stored'],a:0}],
+c:{title:'Screening for iron deficiency in pregnancy',text:'Many clinics measure only haemoglobin in pregnancy, treating women once they become anaemic. Yet by the time haemoglobin falls, iron stores have usually been empty for weeks. Some obstetricians therefore argue that ferritin should be checked in every woman at booking. Critics point to the cost and to the fact that ferritin rises with inflammation, so a normal result can be falsely reassuring. The authors of a recent regional audit take a middle position. They found that a ferritin check at booking identified twice as many iron-deficient women as haemoglobin alone, but they stop short of recommending it for everyone. Instead, they suggest targeting women at higher risk, such as those with previous anaemia, a short gap between pregnancies, or a vegetarian diet, while more evidence on outcomes for babies is gathered.',
+qs:[{q:'What weakness of haemoglobin testing is described?',o:['It is more expensive than ferritin','It detects iron deficiency late','It is affected by inflammation'],a:1},{q:'Critics of universal ferritin testing are concerned that',o:['some normal results may be misleading','women will refuse the blood test','it will miss women with anaemia'],a:0},{q:'What do the audit authors recommend?',o:['ferritin testing for every pregnant woman','haemoglobin testing only','ferritin testing for women at higher risk'],a:2}]}},
+
+{title:'Hypertension',
+texts:[['Text A · Diagnosis','If clinic blood pressure is 140/90 mmHg or higher, offer ambulatory monitoring to confirm the diagnosis. Hypertension is confirmed if the daytime ambulatory average is 135/85 mmHg or higher. If ambulatory monitoring is not tolerated, home monitoring is a suitable alternative.'],
+['Text B · Lifestyle','Advise all patients to reduce salt to less than 6 g a day, keep alcohol within 14 units a week, stop smoking, and take at least 150 minutes of moderate exercise each week. Lifestyle advice should continue after medication is started.'],
+['Text C · Medication','For adults under 55 who are not of Black African or African-Caribbean origin, start an ACE inhibitor or an angiotensin receptor blocker (ARB). For adults aged 55 or over, or of Black African or African-Caribbean origin, start a calcium channel blocker. Check urea and electrolytes 1–2 weeks after starting an ACE inhibitor. If a dry cough develops, switch to an ARB.']],
+qa:[['Which text explains what to do about a side effect? (A, B or C)',['c']],['Which text gives limits for diet and alcohol? (A, B or C)',['b']],['What daytime ambulatory average confirms hypertension?',['135/85','135/85 mmhg','135 85']],['What can be used if ambulatory monitoring is not tolerated?',['home monitoring','home blood pressure monitoring']],['What is the maximum daily salt intake advised?',['6 g','6g','less than 6 g','6 grams']],['How many minutes of moderate exercise per week are advised?',['150','150 minutes']],['Which drug class is first-line for a 62-year-old patient?',['calcium channel blocker','ccb','calcium channel blockers']],['Which side effect of ACE inhibitors leads to a switch to an ARB?',['dry cough','cough']]],
+b:[{t:'Home monitoring instructions: Take two readings, one minute apart, in the morning and in the evening, for at least four days. Ignore the readings from the first day and use the average of all the remaining readings.',q:'What should be done with the first day\'s readings?',o:['include them in the average','leave them out of the average','repeat them on the last day'],a:1},
+{t:'Ward memo: From 1 March, all blood pressure machines must be checked and calibrated every six months. The date of the last check is shown on a sticker on each machine. Do not use a machine with an expired sticker; label it and report it to medical engineering.',q:'Staff who find a machine with an expired sticker should',o:['recalibrate it themselves','stop using it and report it','record the problem in the patient notes'],a:1}],
+c:{title:'Cutting salt across a population',text:'Reducing salt is one of the cheapest ways to lower blood pressure across a whole population, yet asking individuals to change their diet has had limited success. Most of the salt people eat is already in bread, sauces and processed meals before it reaches the kitchen. Several countries have therefore worked with food manufacturers to lower salt gradually, by amounts too small for consumers to notice. Supporters say this approach has reduced average intake without any change in behaviour. The author accepts these results but warns against complacency: voluntary targets have been missed in recent years, and some manufacturers have simply replaced salt with other additives of uncertain value. In the author\'s view, progress will stall unless targets become mandatory and are independently monitored.',
+qs:[{q:'Why has advice to individuals had limited success?',o:['people do not believe salt is harmful','most salt is already in food when it is bought','cooking without salt is expensive'],a:1},{q:'Supporters of working with manufacturers claim that',o:['intake fell without people changing their habits','consumers noticed and preferred the taste','additives are healthier than salt'],a:0},{q:'What is the author\'s main view?',o:['voluntary targets are working well','manufacturers should be left to decide','targets should be compulsory and checked'],a:2}]}},
+
+{title:'Asthma inhalers',
+texts:[['Text A · Using a spacer','Shake the inhaler and attach it to the spacer. Press the inhaler once to release one puff into the spacer, then breathe in slowly and deeply and hold your breath for about 10 seconds. Wait 30 seconds before the next puff. Children who cannot hold their breath can take five normal breaths through the mask instead.'],
+['Text B · Personal asthma action plan','Green zone: no symptoms, peak flow above 80% of best; continue usual treatment. Amber zone: symptoms at night or peak flow 50–80% of best; use the reliever as needed and contact your GP or asthma nurse the same day. Red zone: severe breathlessness or peak flow below 50% of best; call an ambulance.'],
+['Text C · Side effects of inhaled steroids','Inhaled corticosteroids can cause oral thrush and a hoarse voice. Patients should rinse their mouth with water and spit after each dose. Using a spacer also reduces the amount of drug deposited in the mouth and throat.']],
+qa:[['Which text tells you what to do when symptoms get worse? (A, B or C)',['b']],['Which text explains how to prevent local side effects? (A, B or C)',['c']],['How long should the breath be held after inhaling?',['10 seconds','about 10 seconds','ten seconds']],['How many puffs should be put into the spacer at a time?',['one','1','one puff']],['How many normal breaths can a child take instead?',['five','5','five breaths']],['In the amber zone, who should the patient contact the same day?',['gp or asthma nurse','gp','asthma nurse','their gp or asthma nurse']],['Below what percentage of best peak flow should an ambulance be called?',['50%','50','50 percent']],['Which infection can inhaled steroids cause?',['oral thrush','thrush','candidiasis','oral candidiasis']]],
+b:[{t:'Spacer care: Wash your spacer once a month in warm water with a little washing-up liquid. Do not rinse it, and leave it to dry in the air. Do not dry it with a cloth, because this creates static that makes the medicine stick to the sides.',q:'After washing, the spacer should be',o:['dried carefully with a cloth','left to dry in the air','rinsed under running water'],a:1},
+{t:'School policy: The school keeps an emergency salbutamol inhaler. It may only be used by pupils who have a diagnosis of asthma and whose parents have given written consent. Each use must be recorded and parents informed the same day.',q:'The emergency inhaler may be used by',o:['any pupil who is wheezing','pupils with diagnosed asthma and parental consent','staff members with asthma'],a:1}],
+c:{title:'The problem with relying on relievers',text:'For decades, patients with mild asthma were given a blue reliever inhaler on its own and told to use it when needed. Many felt that this was all they needed, because it worked quickly. Studies now show that people who rely on relievers alone have a higher risk of serious attacks than those who also use a low-dose steroid, even when their symptoms seem mild. The writer, a respiratory nurse, believes the real challenge is not the evidence but changing habits: patients like the instant relief and are wary of steroids. She argues that clinicians should explain that preventers treat the underlying inflammation and should review anyone collecting more than three relievers a year.',
+qs:[{q:'Why did patients feel that relievers alone were enough?',o:['they had been prescribed steroids before','relievers gave quick relief','their attacks were always mild'],a:1},{q:'According to the writer, the main difficulty is',o:['a lack of research evidence','changing patients\' habits and fears','the cost of preventer inhalers'],a:1},{q:'The writer suggests reviewing patients who',o:['collect more than three relievers a year','use a spacer','have never had an attack'],a:0}]}},
+
+{title:'Diabetic foot care',
+texts:[['Text A · Foot risk assessment','Examine the feet of every person with diabetes at least once a year. Low risk: normal sensation and pulses. Moderate risk: one risk factor, such as loss of sensation. High risk: previous ulcer or amputation, or two or more risk factors. Refer any active ulcer to the multidisciplinary foot team within one working day.'],
+['Text B · Daily foot care','Check your feet every day, including between the toes. Wash them in warm water and dry carefully. Do not soak your feet. Never walk barefoot, even at home. Cut toenails straight across and ask a podiatrist to treat corns.'],
+['Text C · Signs of infection','Suspect infection if there is redness extending more than 2 cm around a wound, warmth, swelling or pus. Send a deep tissue sample for culture before starting antibiotics. An X-ray is needed if osteomyelitis is suspected.']],
+qa:[['Which text gives advice for patients to follow at home? (A, B or C)',['b']],['Which text explains how to classify risk? (A, B or C)',['a']],['How often should the feet be examined?',['once a year','at least once a year','annually','yearly']],['A patient with a previous ulcer is at what level of risk?',['high','high risk']],['Within what time should an active ulcer be referred?',['one working day','1 working day','within one working day']],['How should toenails be cut?',['straight across']],['Redness beyond how many centimetres suggests infection?',['2 cm','2','2cm','two centimetres']],['Which investigation is needed if osteomyelitis is suspected?',['x-ray','xray','x ray']]],
+b:[{t:'Podiatry service update: Routine nail-cutting appointments are no longer offered to low-risk patients. These patients should be advised to use a local nail-cutting service or to ask a family member. Podiatry appointments are now reserved for moderate- and high-risk patients.',q:'What has changed?',o:['all patients now need a podiatry referral','low-risk patients no longer get routine nail cutting','high-risk patients must use local services'],a:1},
+{t:'Insulin storage: Keep unopened insulin in the fridge, but never in the freezer. The pen or vial in use can be kept at room temperature for up to four weeks. Do not use insulin that has been frozen, even if it looks normal after thawing.',q:'Insulin that has been frozen should',o:['be thawed before use','be kept at room temperature','not be used'],a:2}],
+c:{title:'Saving limbs',text:'Most amputations in people with diabetes begin with a foot ulcer that could have been treated earlier. Hospitals that introduced rapid-access foot clinics, run by podiatrists, vascular surgeons and diabetes specialists together, have reported large falls in major amputations. Some managers question whether the results can be repeated elsewhere, noting that the first clinics were run by enthusiastic teams with extra funding. The author acknowledges this but points out that later clinics, set up without additional money, achieved similar results. She concludes that the key factor is not funding but speed: patients who are seen within one working day do far better than those who wait a week.',
+qs:[{q:'What do most amputations begin with, according to the text?',o:['a foot ulcer','poor circulation','an infection of the bone'],a:0},{q:'Why do some managers doubt the results?',o:['the early clinics had extra resources','the patients were less ill','the clinics did not record outcomes'],a:0},{q:'The author believes the most important factor is',o:['extra funding','how quickly patients are seen','which specialists run the clinic'],a:1}]}},
+
+{title:'Sepsis',
+texts:[['Text A · Recognition','Use the NEWS2 score for all adult inpatients. A score of 5 or more, or 3 in any single parameter, needs an urgent review by a doctor. Think sepsis in any patient with a suspected infection who looks unwell or has a raised score.'],
+['Text B · The Sepsis Six (within one hour)','Give oxygen to keep saturations at 94–98%. Take blood cultures. Give intravenous antibiotics. Give intravenous fluids. Measure lactate and haemoglobin. Monitor urine output, inserting a catheter if needed.'],
+['Text C · Lactate','A lactate above 2 mmol/L suggests poor tissue perfusion. A lactate of 4 mmol/L or more indicates high risk: give a fluid bolus of 500 ml over 15 minutes and contact critical care.']],
+qa:[['Which text lists the actions to complete within an hour? (A, B or C)',['b']],['Which text helps you interpret a blood result? (A, B or C)',['c']],['What total NEWS2 score needs urgent review?',['5','5 or more','five']],['What target oxygen saturation range is given?',['94-98%','94–98%','94 to 98','94-98']],['What must be taken before antibiotics in the list?',['blood cultures','cultures']],['How may urine output be monitored if needed?',['catheter','a catheter','urinary catheter']],['What lactate level suggests poor perfusion?',['above 2','above 2 mmol/l','2 mmol/l','more than 2']],['Which team should be contacted if lactate is 4 or more?',['critical care','icu','intensive care']]],
+b:[{t:'Antibiotic guidance: In suspected sepsis, give the first dose of antibiotics within one hour. Do not delay the first dose while waiting for imaging or the results of other tests. The choice of antibiotic can be reviewed once culture results are available.',q:'The guidance states that the first antibiotic dose should',o:['wait for culture results','not be delayed for tests','be chosen after imaging'],a:1},
+{t:'Escalation reminder: If a patient\'s NEWS2 score rises and the doctor has not reviewed them within 30 minutes of being called, the nurse in charge should contact the critical care outreach team directly. There is no need to wait for further permission.',q:'What should the nurse in charge do if the doctor has not come within 30 minutes?',o:['call the doctor again','contact the outreach team directly','repeat the observations'],a:1}],
+c:{title:'Time to antibiotics',text:'Targets requiring antibiotics within one hour have helped to make sepsis a priority in emergency departments. However, some clinicians now worry about unintended effects. Because the target applies to anyone who might have sepsis, patients with conditions that only resemble infection, such as heart failure or a drug reaction, may receive unnecessary antibiotics. The writer, an emergency physician, does not want the target removed, since delays still cost lives in the sickest patients. Instead, he proposes that the one-hour rule apply strictly to those with shock or high-risk signs, while others have up to three hours for a proper assessment.',
+qs:[{q:'What has the one-hour target achieved?',o:['made sepsis a priority in emergency care','reduced the use of antibiotics','replaced the need for assessment'],a:0},{q:'What unintended effect is described?',o:['patients wait longer for assessment','patients without infection may get antibiotics','antibiotics become less effective'],a:1},{q:'What does the writer propose?',o:['removing the target','applying it strictly to the sickest patients only','extending it to all patients'],a:1}]}},
+
+{title:'Post-operative nausea and vomiting',
+texts:[['Text A · Risk factors','Four simple risk factors predict post-operative nausea and vomiting (PONV): female sex, non-smoking status, a history of PONV or motion sickness, and the use of opioids after surgery. With none of these factors the risk is about 10%; with all four it rises to about 80%.'],
+['Text B · Prevention','Give one antiemetic to patients with one or two risk factors, and two or more from different classes to those with three or four. Dexamethasone 4–8 mg is best given at induction; ondansetron 4 mg is best given at the end of surgery. Consider total intravenous anaesthesia with propofol in high-risk patients.'],
+['Text C · Treatment in recovery','If PONV occurs despite prevention, give a drug from a different class from the one already used. Do not repeat ondansetron within six hours of the previous dose, as a second dose is unlikely to help.']],
+qa:[['Which text explains what to do if a patient vomits in recovery? (A, B or C)',['c']],['Which text helps you estimate a patient\'s risk? (A, B or C)',['a']],['How many risk factors are listed?',['four','4']],['What is the approximate risk with all four factors?',['80%','80','about 80%']],['When is dexamethasone best given?',['at induction','induction']],['What dose of ondansetron is suggested?',['4 mg','4mg','4']],['What type of anaesthesia may be considered for high-risk patients?',['total intravenous anaesthesia','tiva','total intravenous anesthesia']],['Within how many hours should ondansetron not be repeated?',['six','6','six hours','6 hours']]],
+b:[{t:'Pre-operative fasting: Patients may drink clear fluids until two hours before anaesthesia. Chewing gum is not a reason to cancel or delay surgery, but the patient should be asked to remove it before induction.',q:'A patient who has been chewing gum should',o:['have surgery postponed','remove it before induction','fast for another two hours'],a:1},
+{t:'PCA guidance for relatives: Only the patient should press the button on a patient-controlled analgesia pump. If relatives press it while the patient is asleep, the patient may receive too much opioid and stop breathing adequately.',q:'The main purpose of this guidance is to',o:['prevent accidental opioid overdose','teach relatives to manage pain relief','explain how the pump is programmed'],a:0}],
+c:{title:'Choosing the anaesthetic',text:'Volatile anaesthetic gases are a major cause of post-operative nausea, and switching to total intravenous anaesthesia (TIVA) with propofol reduces this risk. Despite this, TIVA is used in a minority of operations. Some anaesthetists cite the need for specialist pumps and training; others worry about rare cases of awareness if a line becomes disconnected. The authors of a recent review argue that these concerns are increasingly outdated, since modern depth-of-anaesthesia monitors reduce the risk of awareness. They also note that TIVA avoids the environmental impact of volatile gases. However, they stop short of calling for TIVA in every case, recommending it first for patients at high risk of PONV.',
+qs:[{q:'What is one reason given for the limited use of TIVA?',o:['it causes more nausea','it needs specialist equipment and training','patients prefer gases'],a:1},{q:'How do the review authors respond to concerns about awareness?',o:['modern monitoring reduces the risk','awareness is common with gases too','awareness cannot be prevented'],a:0},{q:'The authors recommend TIVA',o:['for every operation','mainly for patients at high risk of PONV','only for environmental reasons'],a:1}]}}
+];
+let rbest=store.get('rbest',{}),rcur=store.get('rcur',0);if(rcur>=RTESTS.length)rcur=0;
+const rtot=T=>T.qa.length+T.b.length+T.c.qs.length;
+function rTabs(){$('#rtabs').innerHTML=RTESTS.map((t,i)=>`<button role="tab" class="ghost" aria-selected="${i===rcur}" data-t="${i}">Test ${i+1}${rbest[i]!=null?`<span class="sc">${rbest[i]}/${rtot(t)}</span>`:''}</button>`).join('')}
+const mc=(pre,k,x,num)=>`<p style="margin-top:8px"><b>${num}.</b> ${esc(x.q)}</p>${x.o.map((o,j)=>`<label class="opt" id="${pre}${k}-${j}"><input type="radio" name="${pre}${k}" value="${j}"><span>${'ABC'[j]}. ${esc(o)}</span></label>`).join('')}`;
+let rtimer=null;
+function rTest(){const T=RTESTS[rcur];clearInterval(rtimer);const na=T.qa.length,nb=T.b.length;
+$('#rtest').innerHTML=`<h3 style="margin-top:8px">Test ${rcur+1} · ${esc(T.title)}</h3>
+<div class="row"><button id="rtime">Start Part A timer (6 min)</button><b id="rclock" class="mark">6:00</b></div>
+<p class="small" style="margin:12px 0 0"><b>Part A.</b> Find the answers in Texts A–C. Write a letter or a word or short phrase from the texts.</p>
+${T.texts.map(x=>`<div class="txt"><b>${esc(x[0])}</b>${esc(x[1])}</div>`).join('')}
+<div>${T.qa.map((g,i)=>`<div class="gap"><span class="n">${i+1}</span><span>${esc(g[0])}</span><input data-q="${i}" autocomplete="off" aria-label="Answer ${i+1}"><span class="mark" id="ra${i}"></span></div>`).join('')}</div>
+<p class="small" style="margin:18px 0 0"><b>Part B.</b> Read each extract and choose the best answer.</p>
+${T.b.map((x,k)=>`<div class="pb"><div class="txt" style="margin-top:4px">${esc(x.t)}</div>${mc('rb',k,x,na+k+1)}</div>`).join('')}
+<p class="small" style="margin:18px 0 0"><b>Part C.</b> Read the text and choose the best answer.</p>
+<div class="txt"><b>${esc(T.c.title)}</b>${esc(T.c.text)}</div>
+${T.c.qs.map((x,k)=>mc('rc',k,x,na+nb+k+1)).join('')}
+<div class="row" style="margin-top:12px"><button id="rcheck">Check answers</button>${rcur<RTESTS.length-1?'<button class="ghost" id="rnext">Next test</button>':''}</div><div id="rmsg" class="fb"></div>`;
+$('#rtime').onclick=()=>{let s=360;clearInterval(rtimer);rtimer=setInterval(()=>{s--;$('#rclock').textContent=s>0?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'Time up';if(s<=0)clearInterval(rtimer)},1000)};
+if($('#rnext'))$('#rnext').onclick=()=>rPick(rcur+1);
+$('#rcheck').onclick=()=>{let c=0;const wrong=[];document.querySelectorAll('#rtest [data-q]').forEach(inp=>{const i=+inp.dataset.q,ok=T.qa[i][1].some(a=>norm(inp.value)===norm(a));if(ok)c++;else wrong.push((i+1)+': '+T.qa[i][1][0]);const m=$('#ra'+i);m.textContent=ok?'✓':'✗';m.className='mark '+(ok?'ok':'no')});
+const grade=(pre,list)=>list.forEach((x,k)=>{const sel=document.querySelector(`input[name="${pre}${k}"]:checked`);x.o.forEach((o,j)=>{document.getElementById(`${pre}${k}-${j}`).className='opt'+(j===x.a?' ok':(sel&&+sel.value===j?' no':''))});if(sel&&+sel.value===x.a)c++});
+grade('rb',T.b);grade('rc',T.c.qs);const tot=rtot(T);rbest[rcur]=Math.max(rbest[rcur]||0,c);store.set('rbest',rbest);rTabs();
+$('#rmsg').className='fb '+(c>=Math.round(tot*.7)?'ok':'no');$('#rmsg').textContent=`${c} / ${tot} correct.`+(wrong.length?' Part A answers: '+wrong.join(' · '):'')+' Green shows the right answer in Parts B and C.'}}
+function rPick(i){rcur=i;store.set('rcur',i);rTabs();rTest();$('#rtabs').scrollIntoView?.({block:'nearest'})}
+$('#rtabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)rPick(+b.dataset.t)});
+rTabs();rTest();
 
 /* R2 */
 const R2=[['high blood pressure',['hypertension']],['kidney (adjective)',['renal']],['breathlessness',['dyspnoea','dyspnea','shortness of breath']],['side effect',['adverse effect','adverse reaction','adverse event']],['stop a drug gradually',['taper','tapering','wean','wean off']],['bleeding',['haemorrhage','hemorrhage']],['blood clot in the lung',['pulmonary embolism']],['inflamed gallbladder',['cholecystitis']],['unable to hold urine',['incontinence','urinary incontinence']],['gets worse',['deteriorates','exacerbates','worsens']]];
-$('#r2').innerHTML=R2.map((q,i)=>`<div class="gap"><span class="n">${i+1}</span><span>${esc(q[0])}</span><input data-i="${i}" autocomplete="off" aria-label="Paraphrase ${i+1}"><span class="mark" id="p${i}"></span></div>`).join('');
-$('#r2check').onclick=()=>{let c=0;document.querySelectorAll('#r2 input').forEach(inp=>{const i=+inp.dataset.i,ok=R2[i][1].some(a=>norm(inp.value)===norm(a));if(ok)c++;const m=$('#p'+i);m.textContent=ok?'✓':R2[i][1][0];m.className='mark '+(ok?'ok':'no')});$('#r2score').textContent=`${c} / ${R2.length}`;$('#r2score').className='fb '+(c>=7?'ok':'no')};
+$('#para').innerHTML=R2.map((q,i)=>`<div class="gap"><span class="n">${i+1}</span><span>${esc(q[0])}</span><input data-i="${i}" autocomplete="off" aria-label="Paraphrase ${i+1}"><span class="mark" id="p${i}"></span></div>`).join('');
+$('#parcheck').onclick=()=>{let c=0;document.querySelectorAll('#para input').forEach(inp=>{const i=+inp.dataset.i,ok=R2[i][1].some(a=>norm(inp.value)===norm(a));if(ok)c++;const m=$('#p'+i);m.textContent=ok?'✓':R2[i][1][0];m.className='mark '+(ok?'ok':'no')});$('#parscore').textContent=`${c} / ${R2.length}`;$('#parscore').className='fb '+(c>=7?'ok':'no')};
 
 /* W1 */
 const W1=[['Chest tightness on climbing stairs, 3 weeks, settles with rest',1],['Enjoys gardening and cricket on TV',0],['Type 2 diabetes 8 years, metformin 1 g twice daily',1],['Smoker 20/day for 30 years',1],['Appendicectomy age 19',0],['BP 156/94; ECG: ST depression V4–V6',1],['Married, 3 adult children',0],['Father died of MI aged 60',1],['Started aspirin 100 mg daily and GTN spray today',1],['Flu vaccine given last October',0],['Drives a taxi, worried about work',1],['Total cholesterol 6.8 mmol/L',1]];
@@ -499,22 +586,238 @@ let w2s=store.get('w2',{});
 $('#w2').innerHTML=W2.map((w,i)=>`<div style="padding:10px 0;border-top:1px solid var(--line)"><p style="margin:0 0 6px"><b>${i+1}.</b> ${esc(w[0])}</p><textarea data-i="${i}" style="min-height:70px">${esc(w2s[i]||'')}</textarea><details><summary>Show model</summary><p>${esc(w[1])}</p></details></div>`).join('');
 $('#w2').addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;w2s[i]=e.target.value;store.set('w2',w2s)});
 
-/* W3 */
-const WCHK=['Purpose is clear in the first two sentences','Only notes the reader needs; nothing important missing','About 180–200 words in the body','Notes rewritten as full sentences, no unexplained abbreviations','Polite, professional tone; correct salutation and Re: line','Logical paragraph order, most urgent first','Tenses correct (present perfect for ongoing history)','Articles and spelling checked'];
-const SCHK=['Introduced myself and the purpose in the first 20 seconds','Asked an open question and about the patient\'s concerns','Avoided unexplained medical jargon','Checked understanding at least twice','Showed empathy at least twice','Covered every task on the card','Closed with a summary and safety-net advice'];
-const chk=(el,list)=>{el.innerHTML=list.map(x=>`<label class="chk"><input type="checkbox"><span>${esc(x)}</span></label>`).join('')};
-chk($('#wchk'),WCHK);chk($('#schk'),SCHK);
-const wt=$('#wtext');wt.value=store.get('letter','');
-const wc=()=>{const n=(wt.value.trim().match(/\S+/g)||[]).length;$('#wcount').textContent=n};wc();
-wt.addEventListener('input',()=>{wc();store.set('letter',wt.value)});
-$('#wcopy').onclick=async()=>{try{await navigator.clipboard.writeText(wt.value);$('#wcopied').textContent='Copied.'}catch(e){$('#wcopied').textContent='Copy not allowed here; select the text and copy it.'}};
+/* timers */
 function timer(clock,label,phases,btn){let t=null,i=0,s=phases[0][1];const show=()=>{clock.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');label.textContent=phases[i][0]};show();
 btn.onclick=()=>{clearInterval(t);t=setInterval(()=>{s--;if(s<0){i++;if(i>=phases.length){clearInterval(t);clock.textContent='0:00';label.textContent='Time up';return}s=phases[i][1];speak(phases[i][0]+' starts now',1)}show()},1000)};
 return ()=>{clearInterval(t);i=0;s=phases[0][1];show()}}
-$('#wreset').onclick=timer($('#wclock'),$('#wphase'),[['Reading time (no writing)',300],['Writing time',2400]],$('#wstart'));
-$('#sreset').onclick=timer($('#sclock'),$('#sphase'),[['Preparation',180],['Role-play',300]],$('#sstart'));
-$('#spick').onclick=()=>{$('#scard').textContent='Card '+(1+Math.floor(Math.random()*47))};
 
+/* W tasks */
+/* Writing tasks – original material */
+const WTASKS=[
+{title:'Referral to cardiologist',task:'You are a GP at Riverside Medical Centre. Write a letter of referral to Dr Helen Ward, Cardiologist, City Hospital, asking her to assess Mr Hassan for suspected angina.',
+notes:[['Patient','Mr Ali Hassan, DOB 14/03/1968, taxi driver, married, 3 adult children'],['Presenting complaint','3 weeks chest tightness on climbing stairs, settles with rest (~5 min). No pain at rest. Hobbies: gardening, watches cricket'],['History','Type 2 diabetes 8 yrs (metformin 1 g bd). Smoker 20/day x 30 yrs. Appendicectomy age 19. Flu vaccine Oct'],['Family history','Father died of MI aged 60'],['Examination','BP 156/94. Pulse 84 regular. ECG: ST depression V4–V6. Total cholesterol 6.8 mmol/L'],['Management today','Aspirin 100 mg daily, GTN spray PRN. Advised not to drive taxi until assessed. Smoking cessation advice – not ready to quit']],
+model:`Dr Helen Ward
+Cardiologist
+City Hospital
+
+[Date]
+
+Dear Dr Ward,
+
+Re: Mr Ali Hassan, DOB 14/03/1968
+
+I am writing to refer Mr Hassan, a 58-year-old taxi driver, for your assessment of suspected angina.
+
+He has had a three-week history of chest tightness on climbing stairs, which settles with about five minutes of rest. He has not experienced pain at rest. On examination today, his blood pressure was 156/94 mmHg and his pulse was 84 and regular. An ECG showed ST depression in leads V4 to V6, and his total cholesterol was 6.8 mmol/L.
+
+His cardiovascular risk is significant. He has had type 2 diabetes for eight years, managed with metformin 1 g twice daily, and has smoked 20 cigarettes a day for 30 years. Although he has received smoking cessation advice, he is not yet ready to quit. His father died of a myocardial infarction at the age of 60.
+
+I have started him on aspirin 100 mg daily and a GTN spray to use as required, and I have advised him not to drive his taxi until he has been assessed.
+
+I would be grateful if you could see him at your earliest convenience for further investigation and management.
+
+Yours sincerely,
+
+Dr [Name]
+General Practitioner`},
+{title:'Discharge letter to GP',task:'You are a doctor on the orthopaedic ward, City Hospital. Mrs Green is being discharged home today. Write a letter to her GP, Dr Paul Lee, Hillside Surgery, explaining her treatment and follow-up care.',
+notes:[['Patient','Mrs Mary Green, DOB 02/07/1952, widow, lives alone in a bungalow, daughter nearby'],['Admission','05/12: fall at home (tripped on rug), right hip pain, unable to weight-bear. X-ray: right intertrochanteric fracture'],['Treatment','06/12: dynamic hip screw under spinal anaesthesia. Uncomplicated recovery. Hb 102 g/L post-op (pre-op 128) – no transfusion'],['Background','Osteoporosis (not on treatment). Hypertension – amlodipine 5 mg od. Cataract surgery 2019'],['Mobility','Walking with frame, independent on stairs with rail (bungalow, 2 steps at front)'],['Discharge plan','Enoxaparin 40 mg SC daily for 28 days total (daughter taught to inject). Paracetamol 1 g qds PRN. Staples out day 12 (18/12) by practice nurse. Please start bone protection (alendronic acid) after checking calcium and vitamin D. Community physio referral made. Fracture clinic 6 weeks']],
+model:`Dr Paul Lee
+Hillside Surgery
+
+[Date]
+
+Dear Dr Lee,
+
+Re: Mrs Mary Green, DOB 02/07/1952
+
+I am writing to inform you that Mrs Green has been discharged home today following surgery for a right hip fracture, and to request your help with her ongoing care.
+
+She was admitted on 5 December after tripping at home and was found to have a right intertrochanteric fracture. On 6 December, a dynamic hip screw was inserted under spinal anaesthesia, and her recovery has been uncomplicated. Her post-operative haemoglobin was 102 g/L, which did not require transfusion.
+
+She is now walking with a frame and can manage the two steps at her home with a rail. A community physiotherapy referral has been made.
+
+She will continue enoxaparin 40 mg subcutaneously daily to complete 28 days in total; her daughter has been taught to give the injections. She may take paracetamol 1 g four times daily as required.
+
+I would be grateful if your practice nurse could remove her staples on 18 December. In view of her osteoporosis, please also consider starting alendronic acid once her calcium and vitamin D levels have been checked. She will be reviewed in the fracture clinic in six weeks.
+
+Yours sincerely,
+
+Dr [Name]
+Orthopaedic Department`},
+{title:'Referral to memory clinic',task:'You are a GP. Write a letter of referral to the Memory Assessment Service, Elm Tree Clinic, for further assessment of Mr Patel\'s memory problems.',
+notes:[['Patient','Mr George Patel, DOB 11/09/1947, retired engineer, lives with wife (main carer)'],['History (from wife)','12 months gradual memory decline: repeats questions, misplaces keys, missed 2 appointments. Got lost driving to familiar shop last month. Still dresses and washes independently'],['Examination','MMSE / cognitive test 21/30 (lost marks: recall, orientation). Neuro exam normal. No signs of depression'],['Investigations','FBC, U&E, LFT, TSH, B12, folate – all normal. CT head not done'],['Background','Hypertension – ramipril 5 mg. Type 2 diabetes – diet controlled. Ex-smoker. Enjoys chess'],['Concerns','Wife worried about driving and finances. Advised Mr Patel to inform DVLA and stop driving until assessed – agreed']],
+model:`Memory Assessment Service
+Elm Tree Clinic
+
+[Date]
+
+Dear Colleague,
+
+Re: Mr George Patel, DOB 11/09/1947
+
+I am writing to refer Mr Patel, a 79-year-old retired engineer, for assessment of a progressive memory decline.
+
+According to his wife, who is his main carer, his memory has gradually deteriorated over the past 12 months. He repeats questions, misplaces items and has missed two appointments. Last month, he became lost while driving to a familiar shop. He remains independent with washing and dressing.
+
+On assessment today, he scored 21 out of 30 on a cognitive test, losing marks mainly for recall and orientation. His neurological examination was normal, and there were no features of depression. Blood tests, including thyroid function, vitamin B12 and folate, were all normal; a CT head scan has not yet been arranged.
+
+His medical history includes hypertension, treated with ramipril 5 mg daily, and diet-controlled type 2 diabetes.
+
+His wife is concerned about his driving and the management of their finances. Mr Patel has agreed to stop driving and to inform the DVLA until he has been assessed.
+
+I would be grateful if you could assess him for possible dementia and advise on further management and support for his wife.
+
+Yours faithfully,
+
+Dr [Name]
+General Practitioner`},
+{title:'Urgent referral in pregnancy',task:'You are a GP. Mrs Rahman has come for a routine antenatal check. Write an urgent letter to the Obstetric Registrar on call, Maternity Assessment Unit, City Hospital. She will take the letter with her today.',
+notes:[['Patient','Mrs Aisha Rahman, DOB 22/01/1994, 32 weeks pregnant, first pregnancy, works as a pharmacist'],['Today','Headache 2 days, not relieved by paracetamol. Some blurred vision this morning. Swollen face and hands. Baby moving normally'],['Examination','BP 158/104 (repeated 156/102). Urine dipstick protein ++. Fundal height 31 cm. Fetal heart 140'],['Booking','BP 112/70 at 10 weeks. Low risk. Aspirin not prescribed'],['Background','Asthma – salbutamol PRN. No allergies'],['Action','Arranged husband to drive her to Maternity Assessment Unit now. Has not had antihypertensive. Advised to call 999 if seizure, severe pain or worsening vision']],
+model:`Obstetric Registrar on Call
+Maternity Assessment Unit
+City Hospital
+
+[Date]
+
+Dear Doctor,
+
+Re: Mrs Aisha Rahman, DOB 22/01/1994
+
+I am writing to refer Mrs Rahman, who is 32 weeks into her first pregnancy, for urgent assessment of suspected pre-eclampsia.
+
+She attended today with a two-day headache that has not responded to paracetamol, blurred vision this morning, and swelling of her face and hands. On examination, her blood pressure was 158/104 mmHg, and 156/102 mmHg on repeat, and urinalysis showed protein ++. This compares with a booking blood pressure of 112/70 mmHg. Fetal movements are normal, the fetal heart rate was 140 and the fundal height was 31 cm.
+
+Her pregnancy had previously been considered low risk, and she was not taking aspirin. Her only other medical history is asthma, for which she uses salbutamol as required. She has no known allergies. She has not received any antihypertensive treatment.
+
+Her husband is driving her to your unit now, and she has been advised to call an ambulance if her symptoms worsen.
+
+Thank you for seeing her urgently.
+
+Yours sincerely,
+
+Dr [Name]
+General Practitioner`},
+{title:'Letter to community nurse',task:'You are a nurse at the diabetes foot clinic, City Hospital. Write a letter to the District Nursing Team, North Health Centre, asking them to continue wound care for Mr Owusu at home.',
+notes:[['Patient','Mr Kwame Owusu, DOB 30/05/1960, lives with son, poor mobility, retired bus driver'],['Wound','Neuropathic ulcer, plantar surface, left big toe, 2 x 1.5 cm, granulating, no slough. Minimal exudate. No signs of infection now'],['History','Type 2 diabetes 15 yrs, insulin. Peripheral neuropathy. Ulcer for 6 weeks. Cellulitis treated with flucloxacillin, course finished 01/12'],['Plan','Dressing changes 3 x weekly: cleanse saline, apply foam dressing. Offloading boot at all times when walking – sometimes removes it at home'],['Monitoring','Measure wound weekly. Contact clinic urgently if redness >2 cm, swelling, pus, fever or high blood sugars'],['Follow-up','Foot clinic review 2 weeks (22/12). Clinic phone 01234 567890']],
+model:`District Nursing Team
+North Health Centre
+
+[Date]
+
+Dear Colleagues,
+
+Re: Mr Kwame Owusu, DOB 30/05/1960
+
+I am writing to ask you to continue wound care at home for Mr Owusu, who has a diabetic foot ulcer on his left big toe.
+
+He has had type 2 diabetes for 15 years, treated with insulin, and has peripheral neuropathy. The neuropathic ulcer on the plantar surface of his left big toe has been present for six weeks. He recently completed a course of flucloxacillin for cellulitis on 1 December. The ulcer now measures 2 x 1.5 cm and is granulating, with minimal exudate and no signs of infection.
+
+I would be grateful if you could change the dressing three times a week, cleansing the wound with saline and applying a foam dressing, and measure the wound weekly. It is important that he wears his offloading boot at all times when walking; however, he sometimes removes it at home, so please reinforce this advice.
+
+Please contact the clinic urgently on 01234 567890 if you notice redness spreading more than 2 cm, swelling, pus, fever or high blood glucose levels.
+
+He will be reviewed in the foot clinic on 22 December.
+
+Yours faithfully,
+
+[Name]
+Diabetes Foot Clinic Nurse`},
+{title:'Anaesthetic reaction – letter to GP',task:'You are an anaesthetist at City Hospital. Write a letter to Mrs Lewis\'s GP, Dr Sam Ortiz, Park Lane Practice, informing him of a suspected allergic reaction during anaesthesia and the follow-up needed.',
+notes:[['Patient','Mrs Joanna Lewis, DOB 17/04/1981, teacher, scheduled for laparoscopic cholecystectomy 07/12'],['Event','At induction (propofol, fentanyl, rocuronium, cefuroxime) – widespread rash, BP fell to 60/30, wheeze. Treated: adrenaline IM 0.5 mg + IV boluses, IV fluids, hydrocortisone, chlorphenamine. Recovered in 20 min. Surgery cancelled'],['Investigations','Mast cell tryptase taken at 1 h and 4 h – results pending. Observed overnight in HDU, discharged well 08/12'],['Background','No previous anaesthetic. Allergies: none known. Asthma – mild, inhaler PRN'],['Action','Referred to Anaesthetic Allergy Clinic (appointment pending). Patient given letter listing all drugs used. Reported to national reporting scheme'],['Request to GP','Record suspected anaphylaxis during anaesthesia (agents listed) in notes. Avoid all drugs used until tested. Surgery to be rebooked after allergy testing']],
+model:`Dr Sam Ortiz
+Park Lane Practice
+
+[Date]
+
+Dear Dr Ortiz,
+
+Re: Mrs Joanna Lewis, DOB 17/04/1981
+
+I am writing to inform you that Mrs Lewis had a suspected anaphylactic reaction during induction of anaesthesia on 7 December, and to request your help with her follow-up.
+
+She was due to undergo a laparoscopic cholecystectomy. Shortly after receiving propofol, fentanyl, rocuronium and cefuroxime, she developed a widespread rash, wheeze and severe hypotension, with a blood pressure of 60/30 mmHg. She was treated with intramuscular and intravenous adrenaline, intravenous fluids, hydrocortisone and chlorphenamine, and recovered within 20 minutes. Surgery was cancelled. After overnight observation in the high-dependency unit, she was discharged well on 8 December.
+
+Mast cell tryptase levels were taken and the results are pending. She has been referred to the Anaesthetic Allergy Clinic, and the event has been reported nationally. She has been given a list of all the drugs administered.
+
+I would be grateful if you could record this suspected reaction, including the drugs involved, in her notes, and ensure that all of these drugs are avoided until she has been tested. Her surgery will be rebooked after allergy testing.
+
+Yours sincerely,
+
+Dr [Name]
+Consultant Anaesthetist`}
+];
+let wcur=store.get('wcur',0);if(wcur>=WTASKS.length)wcur=0;
+let wdrafts=store.get('wdrafts',{});
+const WCHK=['Purpose is clear in the first two sentences','Only notes the reader needs; nothing important missing','About 180–200 words in the body','Notes rewritten as full sentences, no unexplained abbreviations','Polite, professional tone; correct salutation and Re: line','Logical paragraph order, most urgent first','Tenses correct (present perfect for ongoing history)','Articles and spelling checked'];
+function wTabs(){$('#wtabs').innerHTML=WTASKS.map((t,i)=>`<button role="tab" class="ghost" aria-selected="${i===wcur}" data-t="${i}">Task ${i+1}${(wdrafts[i]||'').trim()?'<span class="sc">draft</span>':''}</button>`).join('')}
+let wreset=()=>{};
+function wTask(){const T=WTASKS[wcur];wreset();
+$('#wtask').innerHTML=`<h3 style="margin-top:8px">Task ${wcur+1} · ${esc(T.title)}</h3>
+<p><b>Task:</b> ${esc(T.task)}</p>
+<table class="notes"><tbody>${T.notes.map(n=>`<tr><th>${esc(n[0])}</th><td>${esc(n[1])}</td></tr>`).join('')}</tbody></table>
+<div class="row" style="margin-top:14px"><div class="clock" id="wclock">5:00</div><button id="wstart">Start reading time</button><button class="ghost" id="wrst">Reset</button></div>
+<p class="small" id="wphase">Reading time</p>
+<textarea id="wtext" placeholder="Write your letter here" style="min-height:300px"></textarea>
+<p class="small"><b id="wcount">0</b> words in total · aim for 180–200 in the body</p>
+<div class="row"><button class="ghost" id="wcopy">Copy letter</button><span class="small" id="wcopied"></span></div>
+<details><summary>Show model letter</summary><pre>${esc(T.model)}</pre></details>
+<h3 style="margin-top:16px">Self-check</h3>
+<div>${WCHK.map(x=>`<label class="chk"><input type="checkbox"><span>${esc(x)}</span></label>`).join('')}</div>
+${wcur<WTASKS.length-1?'<div class="row" style="margin-top:12px"><button class="ghost" id="wnext">Next task</button></div>':''}`;
+const wt=$('#wtext');wt.value=wdrafts[wcur]||'';
+const wc=()=>{$('#wcount').textContent=(wt.value.trim().match(/\S+/g)||[]).length};wc();
+wt.addEventListener('input',()=>{wc();wdrafts[wcur]=wt.value;store.set('wdrafts',wdrafts)});
+wt.addEventListener('change',wTabs);
+$('#wcopy').onclick=async()=>{try{await navigator.clipboard.writeText(wt.value);$('#wcopied').textContent='Copied.'}catch(e){$('#wcopied').textContent='Copy not allowed here; select the text and copy it.'}};
+wreset=timer($('#wclock'),$('#wphase'),[['Reading time (no writing)',300],['Writing time',2400]],$('#wstart'));$('#wrst').onclick=wreset;
+if($('#wnext'))$('#wnext').onclick=()=>wPick(wcur+1)}
+function wPick(i){wcur=i;store.set('wcur',i);wTabs();wTask();$('#wtabs').scrollIntoView?.({block:'nearest'})}
+$('#wtabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)wPick(+b.dataset.t)});
+
+wTabs();wTask();
+/* S roles */
+/* Speaking role-plays – original material */
+const SROLES=[
+{title:'Worried about steroid inhalers',setting:'General practice',
+cand:{you:'You are a doctor. A patient with asthma has come for a review.',tasks:['Find out how the patient is using their inhalers.','Find out why they have stopped the brown (preventer) inhaler.','Explain, in simple terms, how a preventer inhaler works and why it is safe at this dose.','Reassure the patient about side effects and explain how to reduce them (spacer, rinsing mouth).','Agree a plan and arrange a follow-up.']},
+part:{you:'You are a 34-year-old patient with asthma. You stopped your brown inhaler a month ago.',tasks:['Say you only use the blue inhaler now, about five times a week, and wake at night coughing.','You read online that steroids cause weight gain and weak bones. You are worried.','At first insist the blue one works fine.','If the doctor explains clearly, ask whether you will need it for ever.','Agree to restart if you are reassured.']}},
+{title:'Afraid of general anaesthesia',setting:'Pre-operative assessment clinic',
+cand:{you:'You are an anaesthetist seeing a patient before a planned knee arthroscopy under general anaesthetic.',tasks:['Find out what is worrying the patient.','Explain what will happen on the day, from arrival to waking up.','Reassure the patient about monitoring and safety.','Discuss the option of a spinal anaesthetic with sedation.','Check understanding and answer questions.']},
+part:{you:'You are a 45-year-old patient. Your uncle had a bad reaction to an anaesthetic years ago, and you are very anxious about not waking up.',tasks:['Say you are terrified and have not been sleeping.','Ask how they will know you are asleep and not in pain.','Ask whether there is any alternative to being put to sleep.','Become calmer if the explanation is clear; ask what you need to do before the operation.']}},
+{title:'New diagnosis of type 2 diabetes',setting:'General practice',
+cand:{you:'You are a doctor. Your patient\'s blood test confirms type 2 diabetes (HbA1c 64).',tasks:['Explain the result and what type 2 diabetes means.','Find out what the patient already knows and how they feel.','Explain why you recommend starting metformin as well as lifestyle changes.','Respond to the patient\'s wish to try diet alone; negotiate a plan.','Arrange follow-up and referral to a diabetes education course.']},
+part:{you:'You are a 52-year-old shop manager. You have just been told you have diabetes.',tasks:['Seem shocked; say you feel well.','Say your mother had diabetes and lost a leg, so you are frightened.','Say you want to try diet and exercise first, not tablets.','If the doctor listens and explains, agree to a compromise (for example, a review in three months).']}},
+{title:'Parent asking for antibiotics',setting:'Urgent care centre',
+cand:{you:'You are a doctor. A 3-year-old has a viral upper respiratory tract infection. Examination is normal: no signs of bacterial infection.',tasks:['Acknowledge the parent\'s concern.','Explain why antibiotics will not help a viral infection and the risks of unnecessary antibiotics.','Give advice on fever, fluids and comfort at home.','Give clear safety-net advice about when to come back.','Check that the parent is happy with the plan.']},
+part:{you:'You are the mother or father of a 3-year-old with a cold and fever for two days. You missed work today.',tasks:['Ask for antibiotics; say they worked last time.','Become a little frustrated: you cannot keep taking time off work.','Ask what to do if the fever gets worse at night.','Accept the advice if the doctor is empathetic and clear.']}},
+{title:'Patient wants to self-discharge',setting:'Surgical ward',
+cand:{you:'You are a doctor. A patient who had a bowel operation two days ago wants to go home now. He still has a drain and is on IV antibiotics.',tasks:['Find out why the patient wants to leave.','Explain the risks of leaving now (infection, leak, pain control).','Explore solutions to the patient\'s concerns.','Respect the patient\'s right to decide if he still wishes to leave; explain what would happen next.','Agree a plan.']},
+part:{you:'You are a 60-year-old patient, two days after bowel surgery. You want to go home.',tasks:['Say you cannot sleep on the ward and your dog is alone at home.','Insist you feel fine.','If the doctor listens, mention that a neighbour could look after the dog.','Agree to stay until the drain is removed if the doctor offers practical help.']}},
+{title:'Stopping smoking before surgery',setting:'Pre-operative assessment clinic',
+cand:{you:'You are a doctor. Your patient smokes 20 cigarettes a day and is having a hernia repair in six weeks.',tasks:['Find out about the patient\'s smoking and previous attempts to stop.','Explain how smoking affects anaesthesia and wound healing.','Explain the benefit of stopping now, even for a few weeks.','Discuss support available (nicotine replacement, stop-smoking service).','Agree a goal and a follow-up.']},
+part:{you:'You are a 48-year-old builder who smokes 20 a day. You tried to stop once but felt irritable and gained weight.',tasks:['Say you do not see what smoking has to do with a hernia.','Say you are under stress at work and smoking helps.','Ask about patches or other help.','Agree to try if the doctor is supportive and not judgemental.']}}
+];
+let scur=store.get('scur',0);if(scur>=SROLES.length)scur=0;
+const SCHK=['Introduced myself and the purpose in the first 20 seconds','Asked an open question and about the patient\'s concerns','Avoided unexplained medical jargon','Checked understanding at least twice','Showed empathy at least twice','Covered every task on the card','Closed with a summary and safety-net advice'];
+function sTabs(){$('#stabs').innerHTML=SROLES.map((t,i)=>`<button role="tab" class="ghost" aria-selected="${i===scur}" data-t="${i}">Role-play ${i+1}</button>`).join('')}
+let sreset=()=>{};
+function sRole(){const R=SROLES[scur];sreset();
+$('#srole').innerHTML=`<h3 style="margin-top:8px">Role-play ${scur+1} · ${esc(R.title)}</h3>
+<div class="cards"><div class="rc cand"><b>Candidate card · ${esc(R.setting)}</b><p>${esc(R.cand.you)}</p><p class="small" style="margin:0">Task:</p><ul>${R.cand.tasks.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+<details class="rc part"><summary>Partner card (for the person playing the patient)</summary><p>${esc(R.part.you)}</p><ul>${R.part.tasks.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details></div>
+<div class="row" style="margin-top:12px"><div class="clock" id="sclock">3:00</div><button id="sstart">Start preparation</button><button class="ghost" id="srst">Reset</button></div>
+<p class="small" id="sphase">Preparation</p>
+<h3 style="margin-top:12px">After the role-play</h3>
+<div>${SCHK.map(x=>`<label class="chk"><input type="checkbox"><span>${esc(x)}</span></label>`).join('')}</div>
+${scur<SROLES.length-1?'<div class="row" style="margin-top:12px"><button class="ghost" id="snext">Next role-play</button></div>':''}`;
+sreset=timer($('#sclock'),$('#sphase'),[['Preparation',180],['Role-play',300]],$('#sstart'));$('#srst').onclick=sreset;
+if($('#snext'))$('#snext').onclick=()=>sPick(scur+1)}
+function sPick(i){scur=i;store.set('scur',i);sTabs();sRole();$('#stabs').scrollIntoView?.({block:'nearest'})}
+$('#stabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)sPick(+b.dataset.t)});
+
+sTabs();sRole();
+$('#spick').onclick=()=>{$('#scard').textContent='Card '+(1+Math.floor(Math.random()*47))};
 /* S3 phrases */
 const PH=[['Empathy',['I can see this has been really worrying for you.','That must be difficult for you.','It is completely understandable to feel that way.']],['Checking understanding',['Does that make sense so far?','Could you tell me in your own words what you will do at home?']],['Asking permission',['Would it be all right if I asked a few more questions?','May I explain what I think is going on?']],['Signposting',['First I would like to ask about your symptoms, then we can talk about treatment.']],['Handling refusal',['I respect your decision. May I explain why I am concerned?','What would make this easier for you?']],['Reassurance',['This is a common problem and it usually responds well to treatment.']],['Safety-netting',['If the pain gets worse, please come back straight away or call an ambulance.']]];
 $('#phr').innerHTML=PH.map(p=>`<div class="ph"><b>${esc(p[0])}</b><div>${p[1].map(x=>`<p><button class="ghost" data-say="${esc(x)}">Hear</button> ${esc(x)}</p>`).join('')}</div></div>`).join('');
